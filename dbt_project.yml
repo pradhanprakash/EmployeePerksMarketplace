@@ -1,0 +1,19 @@
+name: perkline
+version: "1.0.0"
+config-version: 2
+profile: perkline
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+analysis-paths: ["analyses"]
+
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  perkline:
+    +materialized: view
+    legacy:
+      +schema: legacy

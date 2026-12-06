@@ -1,0 +1,100 @@
+{"offer_id": "OF0001", "merchant": {"id": "MR011", "name": "Merchant 011"}, "category": "entertainment", "commission": 0.02, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0002", "merchant": {"id": "MR043", "name": "Merchant 043"}, "category": "fashion", "commission": "8%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0003", "merchant": {"id": "MR069", "name": "Merchant 069"}, "category": "entertainment", "commission": {"type": "flat", "amount": 2, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0004", "merchant": {"id": "MR051", "name": "Merchant 051"}, "category": "dining", "commission": 0.06, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0005", "merchant": {"id": "MR017", "name": "Merchant 017"}, "category": "fashion", "commission": "12%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0006", "merchant": {"id": "MR045", "name": "Merchant 045"}, "category": "fashion", "commission": 0.06, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0007", "merchant": {"id": "MR068", "name": "Merchant 068"}, "category": "fitness", "commission": {"type": "flat", "amount": 15, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0008", "merchant": {"id": "MR062", "name": "Merchant 062"}, "category": "fashion", "commission": 0.06, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0009", "merchant": {"id": "MR052", "name": "Merchant 052"}, "category": "wellness", "commission": "3%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0010", "merchant": {"id": "MR002", "name": "Merchant 002"}, "category": "fitness", "commission": {"type": "flat", "amount": 15, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0011", "merchant": {"id": "MR015", "name": "Merchant 015"}, "category": "entertainment", "commission": {"type": "flat", "amount": 3, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0012", "merchant": {"id": "MR066", "name": "Merchant 066"}, "category": "fashion", "commission": {"type": "flat", "amount": 7.5, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0013", "merchant": {"id": "MR066", "name": "Merchant 066"}, "category": "wellness", "commission": "7.5%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0014", "merchant": {"id": "MR034", "name": "Merchant 034"}, "category": "fashion", "commission": "10%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0015", "merchant": {"id": "MR041", "name": "Merchant 041"}, "category": "fitness", "commission": "10%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0016", "merchant": {"id": "MR019", "name": "Merchant 019"}, "category": "home", "commission": 0.04, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0017", "merchant": {"id": "MR051", "name": "Merchant 051"}, "category": "wellness", "commission": {"type": "flat", "amount": 3, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0018", "merchant": {"id": "MR068", "name": "Merchant 068"}, "category": "auto", "commission": "8%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0019", "merchant": {"id": "MR012", "name": "Merchant 012"}, "category": "entertainment", "commission": {"type": "flat", "amount": 15, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0020", "merchant": {"id": "MR052", "name": "Merchant 052"}, "category": "wellness", "commission": {"type": "flat", "amount": 5, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0021", "merchant": {"id": "MR034", "name": "Merchant 034"}, "category": "dining", "commission": "3%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0022", "merchant": {"id": "MR068", "name": "Merchant 068"}, "category": "home", "commission": "5%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0023", "merchant": {"id": "MR052", "name": "Merchant 052"}, "category": "auto", "commission": 0.1, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0024", "merchant": {"id": "MR016", "name": "Merchant 016"}, "category": "electronics", "commission": {"type": "flat", "amount": 5, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0025", "merchant": {"id": "MR066", "name": "Merchant 066"}, "category": "travel", "commission": "12%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0026", "merchant": {"id": "MR021", "name": "Merchant 021"}, "category": "electronics", "commission": 0.1, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0027", "merchant": {"id": "MR013", "name": "Merchant 013"}, "category": "fashion", "commission": {"type": "flat", "amount": 2, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0028", "merchant": {"id": "MR057", "name": "Merchant 057"}, "category": "fitness", "commission": "6%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0029", "merchant": {"id": "MR003", "name": "Merchant 003"}, "category": "wellness", "commission": 0.02, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0030", "merchant": {"id": "MR035", "name": "Merchant 035"}, "category": "dining", "commission": {"type": "flat", "amount": 2, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0031", "merchant": {"id": "MR065", "name": "Merchant 065"}, "category": "home", "commission": {"type": "flat", "amount": 5, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0032", "merchant": {"id": "MR060", "name": "Merchant 060"}, "category": "travel", "commission": "3%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0033", "merchant": {"id": "MR006", "name": "Merchant 006"}, "category": "fashion", "commission": {"type": "flat", "amount": 15, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0034", "merchant": {"id": "MR047", "name": "Merchant 047"}, "category": "travel", "commission": "2%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0035", "merchant": {"id": "MR063", "name": "Merchant 063"}, "category": "entertainment", "commission": {"type": "flat", "amount": 10, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0036", "merchant": {"id": "MR065", "name": "Merchant 065"}, "category": "auto", "commission": "10%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0037", "merchant": {"id": "MR031", "name": "Merchant 031"}, "category": "electronics", "commission": {"type": "flat", "amount": 15, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0038", "merchant": {"id": "MR058", "name": "Merchant 058"}, "category": "auto", "commission": "4%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0039", "merchant": {"id": "MR041", "name": "Merchant 041"}, "category": "dining", "commission": "8%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0040", "merchant": {"id": "MR010", "name": "Merchant 010"}, "category": "dining", "commission": "6%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0041", "merchant": {"id": "MR001", "name": "Merchant 001"}, "category": "travel", "commission": "10%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0042", "merchant": {"id": "MR067", "name": "Merchant 067"}, "category": "entertainment", "commission": 0.05, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0043", "merchant": {"id": "MR007", "name": "Merchant 007"}, "category": "fashion", "commission": "6%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0044", "merchant": {"id": "MR070", "name": "Merchant 070"}, "category": "electronics", "commission": "5%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0045", "merchant": {"id": "MR049", "name": "Merchant 049"}, "category": "wellness", "commission": 0.1, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0046", "merchant": {"id": "MR005", "name": "Merchant 005"}, "category": "electronics", "commission": "6%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0047", "merchant": {"id": "MR042", "name": "Merchant 042"}, "category": "fitness", "commission": "12%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0048", "merchant": {"id": "MR065", "name": "Merchant 065"}, "category": "entertainment", "commission": 0.075, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0049", "merchant": {"id": "MR050", "name": "Merchant 050"}, "category": "entertainment", "commission": {"type": "flat", "amount": 3, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0050", "merchant": {"id": "MR023", "name": "Merchant 023"}, "category": "fitness", "commission": 0.02, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0051", "merchant": {"id": "MR017", "name": "Merchant 017"}, "category": "dining", "commission": 0.08, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0052", "merchant": {"id": "MR006", "name": "Merchant 006"}, "category": "wellness", "commission": 0.05, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0053", "merchant": {"id": "MR017", "name": "Merchant 017"}, "category": "wellness", "commission": "6%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0054", "merchant": {"id": "MR055", "name": "Merchant 055"}, "category": "wellness", "commission": 0.05, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0055", "merchant": {"id": "MR036", "name": "Merchant 036"}, "category": "wellness", "commission": "12%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0056", "merchant": {"id": "MR047", "name": "Merchant 047"}, "category": "fitness", "commission": {"type": "flat", "amount": 15, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0057", "merchant": {"id": "MR025", "name": "Merchant 025"}, "category": "home", "commission": "2%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0058", "merchant": {"id": "MR062", "name": "Merchant 062"}, "category": "wellness", "commission": "8%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0059", "merchant": {"id": "MR046", "name": "Merchant 046"}, "category": "electronics", "commission": 0.075, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0060", "merchant": {"id": "MR009", "name": "Merchant 009"}, "category": "home", "commission": 0.03, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0061", "merchant": {"id": "MR061", "name": "Merchant 061"}, "category": "fashion", "commission": "5%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0062", "merchant": {"id": "MR022", "name": "Merchant 022"}, "category": "fitness", "commission": 0.08, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0063", "merchant": {"id": "MR037", "name": "Merchant 037"}, "category": "fashion", "commission": "12%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0064", "merchant": {"id": "MR020", "name": "Merchant 020"}, "category": "home", "commission": 0.03, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0065", "merchant": {"id": "MR001", "name": "Merchant 001"}, "category": "home", "commission": 0.075, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0066", "merchant": {"id": "MR028", "name": "Merchant 028"}, "category": "entertainment", "commission": {"type": "flat", "amount": 15, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0067", "merchant": {"id": "MR067", "name": "Merchant 067"}, "category": "travel", "commission": "4%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0068", "merchant": {"id": "MR051", "name": "Merchant 051"}, "category": "electronics", "commission": "4%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0069", "merchant": {"id": "MR020", "name": "Merchant 020"}, "category": "auto", "commission": "12%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0070", "merchant": {"id": "MR042", "name": "Merchant 042"}, "category": "fashion", "commission": 0.03, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0071", "merchant": {"id": "MR002", "name": "Merchant 002"}, "category": "fashion", "commission": "4%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0072", "merchant": {"id": "MR020", "name": "Merchant 020"}, "category": "fashion", "commission": {"type": "flat", "amount": 2, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0073", "merchant": {"id": "MR024", "name": "Merchant 024"}, "category": "fitness", "commission": {"type": "flat", "amount": 5, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0074", "merchant": {"id": "MR006", "name": "Merchant 006"}, "category": "travel", "commission": "4%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0075", "merchant": {"id": "MR014", "name": "Merchant 014"}, "category": "wellness", "commission": "10%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0076", "merchant": {"id": "MR059", "name": "Merchant 059"}, "category": "auto", "commission": "3%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0077", "merchant": {"id": "MR066", "name": "Merchant 066"}, "category": "travel", "commission": 0.02, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0078", "merchant": {"id": "MR045", "name": "Merchant 045"}, "category": "travel", "commission": {"type": "flat", "amount": 10, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0079", "merchant": {"id": "MR048", "name": "Merchant 048"}, "category": "electronics", "commission": 0.06, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0080", "merchant": {"id": "MR059", "name": "Merchant 059"}, "category": "auto", "commission": {"type": "flat", "amount": 10, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0081", "merchant": {"id": "MR019", "name": "Merchant 019"}, "category": "dining", "commission": 0.04, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0082", "merchant": {"id": "MR035", "name": "Merchant 035"}, "category": "fitness", "commission": {"type": "flat", "amount": 7.5, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0083", "merchant": {"id": "MR069", "name": "Merchant 069"}, "category": "travel", "commission": 0.05, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0084", "merchant": {"id": "MR058", "name": "Merchant 058"}, "category": "home", "commission": "3%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0085", "merchant": {"id": "MR043", "name": "Merchant 043"}, "category": "fitness", "commission": 0.075, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0086", "merchant": {"id": "MR007", "name": "Merchant 007"}, "category": "wellness", "commission": 0.075, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0087", "merchant": {"id": "MR041", "name": "Merchant 041"}, "category": "wellness", "commission": {"type": "flat", "amount": 5, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0088", "merchant": {"id": "MR023", "name": "Merchant 023"}, "category": "entertainment", "commission": {"type": "flat", "amount": 10, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0089", "merchant": {"id": "MR009", "name": "Merchant 009"}, "category": "dining", "commission": "7.5%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0090", "merchant": {"id": "MR058", "name": "Merchant 058"}, "category": "electronics", "commission": 0.03, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0091", "merchant": {"id": "MR033", "name": "Merchant 033"}, "category": "electronics", "commission": "2%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0092", "merchant": {"id": "MR067", "name": "Merchant 067"}, "category": "auto", "commission": 0.12, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0093", "merchant": {"id": "MR043", "name": "Merchant 043"}, "category": "electronics", "commission": {"type": "flat", "amount": 5, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0094", "merchant": {"id": "MR009", "name": "Merchant 009"}, "category": "auto", "commission": "5%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0095", "merchant": {"id": "MR025", "name": "Merchant 025"}, "category": "home", "commission": 0.06, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0096", "merchant": {"id": "MR016", "name": "Merchant 016"}, "category": "entertainment", "commission": 0.08, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0097", "merchant": {"id": "MR059", "name": "Merchant 059"}, "category": "travel", "commission": {"type": "flat", "amount": 5, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0098", "merchant": {"id": "MR023", "name": "Merchant 023"}, "category": "dining", "commission": 0.03, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0099", "merchant": {"id": "MR026", "name": "Merchant 026"}, "category": "auto", "commission": "6%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
+{"offer_id": "OF0100", "merchant": {"id": "MR033", "name": "Merchant 033"}, "category": "wellness", "commission": {"type": "flat", "amount": 2, "currency": "USD"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}
