@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: mkt_offer_clicks_daily
+    description: >
+      Clicks per offer and day (answers Q2 when summed over a month). Grain: one row per (`offer_id`,
+      `click_date`) with at least one deduplicated click. `offer_id` is NULL for clicks that carry no offer.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [offer_id, click_date]
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "valid_clicks + bot_clicks <= clicks and valid_member_clicks <= valid_clicks"
+    columns:
+      - name: offer_id
+        description: Offer clicked. NULL for clicks without an offer (never valid).
+      - name: click_date
+        description: UTC date of the click.
+        data_tests: [not_null]
+      - name: clicks
+        description: Deduplicated clicks, bots included.
+      - name: valid_clicks
+        description: Clicks that are not bots and whose offer exists (rule 4).
+      - name: valid_member_clicks
+        description: Valid clicks made by a logged-in member (the conversion-rate denominator).
+      - name: bot_clicks
+        description: Clicks flagged as bot clicks by either part of rule 3.
+      - name: bot_clicks_user_agent
+        description: Bot clicks flagged by user agent only.
+      - name: bot_clicks_click_rate
+        description: Bot clicks flagged by the clicks-per-minute rule only.
+
+  - name: mkt_conversion_by_tier_monthly
+    description: >
+      Conversion rate by plan tier (answers Q3). Grain: one row per (`click_month`, `plan_tier`). Rule 12:
+      attributed orders that are not reversed, divided by valid clicks by members, by the plan tier of the
+      member's employer at the time of the click. Sum `converted_orders` and `valid_member_clicks` before
+      dividing when combining months.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [click_month, plan_tier]
+    columns:
+      - name: click_month
+        description: First day of the UTC month of the click.
+        data_tests: [not_null]
+      - name: plan_tier
+        description: Plan tier at click time; `unknown` when the member or employer has no history then.
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['basic', 'plus', 'premium']}
+              config: {severity: warn}
+      - name: valid_member_clicks
+        description: Valid clicks made by members.
+      - name: converted_orders
+        description: Non-reversed orders attributed to those clicks.
+      - name: conversion_rate
+        description: converted_orders / valid_member_clicks.
