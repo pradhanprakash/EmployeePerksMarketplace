@@ -18,5 +18,25 @@ models:
     staging:
       +schema: staging
       +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: table
+    marts:
+      +materialized: table
+      core:
+        +schema: core
     legacy:
       +schema: legacy
+
+seeds:
+  perkline:
+    +schema: reference
+
+vars:
+  # Business rule 3: an actor with this many distinct clicks in one UTC minute is a bot.
+  bot_click_threshold: 10
+  # Business rule 3: user agents matching this pattern (case-insensitive) are bots.
+  bot_user_agent_pattern: "bot|crawler|spider|headless"
+  # Business rule 11: orders without a click_id go to the member's last valid click on the same offer
+  # within this many days up to and including purchased_at.
+  attribution_window_days: 7

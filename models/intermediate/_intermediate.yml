@@ -1,0 +1,145 @@
+version: 2
+
+models:
+  - name: int_member_employer_history
+    description: >
+      Business rule 5: each member's employer over time, from the members change log. Grain: one row per
+      member per period with one employer and one deleted state; `valid_from` inclusive, `valid_to`
+      exclusive (NULL = current). Periods of a member are contiguous. Deleted members keep their
+      history, and keep their last employer from the moment of deletion (`is_deleted` = true).
+    data_tests:
+      - contiguous_intervals:
+          arguments: {partition_by: member_id}
+      - no_overlapping_intervals:
+          arguments: {partition_by: member_id}
+    columns:
+      - name: member_employer_period_id
+        description: Surrogate key (member_id, first LSN of the period).
+        data_tests: [unique, not_null]
+      - name: member_id
+        description: The member.
+        data_tests: [not_null]
+      - name: employer_id
+        description: Employer the member belonged to during the period.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_employers'), field: employer_id}
+      - name: is_deleted
+        description: True for the period that starts with the member's delete in the change log.
+      - name: valid_from
+        description: Start of the period (inclusive, UTC), the `updated_at` of its first change.
+        data_tests: [not_null]
+      - name: valid_to
+        description: End of the period (exclusive, UTC). NULL for the current period.
+      - name: first_lsn
+        description: LSN of the change that opened the period.
+
+  - name: int_employer_plan_tier_history
+    description: >
+      Business rule 6: each employer's plan tier over time, from its contracts, with overlaps resolved
+      (the contract with the later `effective_from` wins). Grain: one row per employer per period covered
+      by one contract; `valid_from` inclusive, `valid_to` exclusive (NULL = open), both at UTC midnight.
+      Periods never overlap; there can be gaps where no contract applies.
+    data_tests:
+      - no_overlapping_intervals:
+          arguments: {partition_by: employer_id}
+    columns:
+      - name: plan_tier_period_id
+        description: Surrogate key (employer_id, valid_from).
+        data_tests: [unique, not_null]
+      - name: employer_id
+        description: The employer.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_employers'), field: employer_id}
+      - name: contract_id
+        description: The contract that sets the tier in this period.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_employer_contracts'), field: contract_id}
+      - name: plan_tier
+        description: "`basic`, `plus` or `premium`."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('plan_tier_employer_shares'), field: plan_tier}
+      - name: valid_from
+        description: Start of the period (inclusive).
+        data_tests: [not_null]
+      - name: valid_to
+        description: End of the period (exclusive). NULL while the contract is open-ended.
+
+  - name: int_fx_rates_daily
+    description: >
+      Business rule 9: a USD rate for every currency on every day from the first published rate to today,
+      USD included at 1. A day without a published rate takes the most recent earlier one. Grain: one row
+      per (`rate_date`, `currency`).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [rate_date, currency]}
+    columns:
+      - name: rate_date
+        description: Calendar date (UTC).
+        data_tests: [not_null]
+      - name: currency
+        description: ISO currency code.
+        data_tests: [not_null]
+      - name: usd_per_unit
+        description: USD for one unit of the currency on that date.
+        data_tests: [not_null]
+      - name: source_rate_date
+        description: Date of the published rate used.
+      - name: is_filled
+        description: True when no rate was published that day and an earlier one was carried forward.
+
+  - name: int_orders_latest_status
+    description: >
+      Business rule 8: each order as of its most recent row in the affiliate feed. Grain: one row per
+      `order_id`.
+    columns:
+      - name: order_id
+        description: The order.
+        data_tests: [unique, not_null]
+      - name: latest_transaction_id
+        description: Feed row the current status comes from.
+        data_tests: [not_null]
+      - name: order_status
+        description: Current status.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['pending', 'approved', 'reversed']}
+      - name: first_reported_at
+        description: When the network first reported the order.
+      - name: last_reported_at
+        description: When the current status was reported.
+      - name: status_change_count
+        description: Number of distinct feed rows for the order.
+
+  - name: int_order_attribution
+    description: >
+      Business rule 11: the click each order belongs to. Grain: one row per `order_id`. The click in
+      `click_id` if there is one, otherwise the member's last valid click on the same offer within
+      `var('attribution_window_days')` days up to and including `purchased_at`, otherwise none.
+    columns:
+      - name: order_id
+        description: The order.
+        data_tests: [unique, not_null]
+      - name: attributed_click_id
+        description: event_id of the click the order belongs to; NULL when unattributed.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('fct_clicks'), field: event_id}
+              # warn, not error: the network can report an order before its click reaches the event feed
+              # (12 orders after batch 1, whose clicks arrive in batch 2). The order still belongs to
+              # that click (rule 11); the link resolves once the click lands.
+              config: {severity: warn}
+      - name: attribution_method
+        description: "`click_id`, `last_valid_click` or `unattributed`."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['click_id', 'last_valid_click', 'unattributed']}
