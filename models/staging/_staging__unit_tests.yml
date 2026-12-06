@@ -1,0 +1,66 @@
+version: 2
+
+unit_tests:
+  - name: stg_click_events_parses_all_timestamp_formats_to_utc
+    description: >
+      Every occurred_at format seen in the feed lands on the same UTC instant: Zulu, negative and
+      positive offsets, epoch milliseconds (JSON number) and a zone-less string (UTC by rule 1).
+      An unknown format becomes NULL instead of failing the run.
+    model: stg_click_events
+    given:
+      - input: source('raw', 'click_events')
+        rows:
+          - {payload: '{"event_id": "e_zulu",   "event_type": "offer_click", "occurred_at": "2026-01-04T16:53:41.127Z",      "offer_id": "OF0001", "context": {"user_agent": "ua", "ip": "1"}, "member_id": "M00001"}', _batch_id: 1, _loaded_at: '2026-04-01 06:00:00'}
+          - {payload: '{"event_id": "e_minus",  "event_type": "offer_click", "occurred_at": "2026-01-04T09:53:41.127-07:00", "offer_id": "OF0001", "context": {"user_agent": "ua", "ip": "1"}, "member_id": "M00001"}', _batch_id: 1, _loaded_at: '2026-04-01 06:00:00'}
+          - {payload: '{"event_id": "e_plus",   "event_type": "offer_click", "occurred_at": "2026-01-04T22:23:41.127+05:30", "offer_id": "OF0001", "context": {"user_agent": "ua", "ip": "1"}, "member_id": "M00001"}', _batch_id: 1, _loaded_at: '2026-04-01 06:00:00'}
+          - {payload: '{"event_id": "e_epoch",  "event_type": "offer_click", "occurred_at": 1767545621127,                   "offer_id": "OF0001", "context": {"user_agent": "ua", "ip": "1"}, "member_id": "M00001"}', _batch_id: 1, _loaded_at: '2026-04-01 06:00:00'}
+          - {payload: '{"event_id": "e_naive",  "event_type": "offer_click", "occurred_at": "2026-01-04 16:53:41",           "offer_id": "OF0001", "context": {"user_agent": "ua", "ip": "1"}, "member_id": "M00001"}', _batch_id: 1, _loaded_at: '2026-04-01 06:00:00'}
+          - {payload: '{"event_id": "e_midnight", "event_type": "offer_click", "occurred_at": "2026-01-31T23:30:00-05:00",  "offer_id": "OF0001", "context": {"user_agent": "ua", "ip": "1"}, "anonymous_id": "anon_1"}', _batch_id: 1, _loaded_at: '2026-04-01 06:00:00'}
+          - {payload: '{"event_id": "e_bad",    "event_type": "offer_click", "occurred_at": "yesterday",                     "offer_id": "OF0001", "context": {"user_agent": "ua", "ip": "1"}, "member_id": "M00001"}', _batch_id: 1, _loaded_at: '2026-04-01 06:00:00'}
+    expect:
+      rows:
+        - {event_id: e_zulu,     occurred_at: '2026-01-04 16:53:41.127', occurred_date: '2026-01-04', actor_id: M00001, actor_type: member}
+        - {event_id: e_minus,    occurred_at: '2026-01-04 16:53:41.127', occurred_date: '2026-01-04', actor_id: M00001, actor_type: member}
+        - {event_id: e_plus,     occurred_at: '2026-01-04 16:53:41.127', occurred_date: '2026-01-04', actor_id: M00001, actor_type: member}
+        - {event_id: e_epoch,    occurred_at: '2026-01-04 16:53:41.127', occurred_date: '2026-01-04', actor_id: M00001, actor_type: member}
+        - {event_id: e_naive,    occurred_at: '2026-01-04 16:53:41',     occurred_date: '2026-01-04', actor_id: M00001, actor_type: member}
+        - {event_id: e_midnight, occurred_at: '2026-02-01 04:30:00',     occurred_date: '2026-02-01', actor_id: anon_1, actor_type: anonymous}
+        - {event_id: e_bad,      occurred_at: null,                      occurred_date: null,         actor_id: M00001, actor_type: member}
+
+  - name: stg_click_events_keeps_first_delivery
+    description: >
+      A redelivered event collapses to one row. The copy from the earliest load wins even when a later
+      copy has a more precise timestamp, so rows never change after they are first loaded, and
+      delivery_count records how many copies arrived.
+    model: stg_click_events
+    given:
+      - input: source('raw', 'click_events')
+        rows:
+          - {payload: '{"event_id": "e1", "event_type": "offer_click", "occurred_at": "2026-02-21 14:49:52",      "offer_id": "OF0001", "context": {"user_agent": "ua", "ip": "10.0.0.1"}, "member_id": "M00001"}', _batch_id: 1, _loaded_at: '2026-04-01 06:00:00'}
+          - {payload: '{"event_id": "e1", "event_type": "offer_click", "occurred_at": "2026-02-21T14:49:52.745Z", "offer_id": "OF0001", "context": {"user_agent": "ua", "ip": "10.0.0.2"}, "member_id": "M00001"}', _batch_id: 2, _loaded_at: '2026-05-01 06:00:00'}
+          - {payload: '{"event_id": "e2", "event_type": "offer_view",  "occurred_at": "2026-02-21T14:49:52.745Z", "offer_id": "OF0002", "context": {"user_agent": "ua", "ip": "10.0.0.3"}, "member_id": "M00001"}', _batch_id: 2, _loaded_at: '2026-05-01 06:00:00'}
+    expect:
+      rows:
+        - {event_id: e1, event_type: offer_click, occurred_at: '2026-02-21 14:49:52',     ip_address: 10.0.0.1, delivery_count: 2, _batch_id: 1}
+        - {event_id: e2, event_type: offer_view,  occurred_at: '2026-02-21 14:49:52.745', ip_address: 10.0.0.3, delivery_count: 1, _batch_id: 2}
+
+  - name: stg_offers_normalises_every_commission_shape
+    description: >
+      Decimal rate, "8%" text, flat object (batch 1) and commission_rate / commission_flat_usd (batch 2)
+      all land in commission_type + commission_rate / commission_flat_amount.
+    model: stg_offers
+    given:
+      - input: source('raw', 'offers')
+        rows:
+          - {payload: '{"offer_id": "OF0001", "merchant": {"id": "MR001", "name": "M1"}, "category": "Dining", "commission": 0.06, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}', _batch_id: 1, _loaded_at: '2026-04-01 06:00:00'}
+          - {payload: '{"offer_id": "OF0002", "merchant": {"id": "MR002", "name": "M2"}, "category": "fashion", "commission": "7.5%", "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}', _batch_id: 1, _loaded_at: '2026-04-01 06:00:00'}
+          - {payload: '{"offer_id": "OF0003", "merchant": {"id": "MR003", "name": "M3"}, "category": "home", "commission": {"type": "flat", "amount": 7.5, "currency": "usd"}, "is_active": true, "updated_at": "2026-03-30T12:00:00.000Z"}', _batch_id: 1, _loaded_at: '2026-04-01 06:00:00'}
+          - {payload: '{"offer_id": "OF0004", "merchant_id": "MR004", "merchant_name": "M4", "category": "auto", "is_active": true, "updated_at": "2026-04-30T12:00:00.000Z", "commission_rate": 0.12}', _batch_id: 2, _loaded_at: '2026-05-01 06:00:00'}
+          - {payload: '{"offer_id": "OF0005", "merchant_id": "MR005", "merchant_name": "M5", "category": "travel", "is_active": true, "updated_at": "2026-04-30T12:00:00.000Z", "commission_flat_usd": 15}', _batch_id: 2, _loaded_at: '2026-05-01 06:00:00'}
+    expect:
+      rows:
+        - {offer_id: OF0001, merchant_id: MR001, category: dining,  commission_type: rate, commission_rate: 0.06,  commission_flat_amount: null, commission_flat_currency: null}
+        - {offer_id: OF0002, merchant_id: MR002, category: fashion, commission_type: rate, commission_rate: 0.075, commission_flat_amount: null, commission_flat_currency: null}
+        - {offer_id: OF0003, merchant_id: MR003, category: home,    commission_type: flat, commission_rate: null,  commission_flat_amount: 7.5,  commission_flat_currency: USD}
+        - {offer_id: OF0004, merchant_id: MR004, category: auto,    commission_type: rate, commission_rate: 0.12,  commission_flat_amount: null, commission_flat_currency: null}
+        - {offer_id: OF0005, merchant_id: MR005, category: travel,  commission_type: flat, commission_rate: null,  commission_flat_amount: 15,   commission_flat_currency: USD}

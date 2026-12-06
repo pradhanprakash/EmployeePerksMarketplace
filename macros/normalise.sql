@@ -1,0 +1,21 @@
+{#- Small cleaning helpers shared by the staging models. -#}
+
+{#- Trim a text column and turn empty strings into NULL. -#}
+{% macro clean_text(column) -%}
+    nullif(trim({{ column }}), '')
+{%- endmacro %}
+
+{#- Trim and upper-case a code (currency, country, ids): 'cad ' -> 'CAD'. -#}
+{% macro clean_code(column) -%}
+    upper(nullif(trim({{ column }}), ''))
+{%- endmacro %}
+
+{#- Trim and lower-case an enum value (status, plan tier, event type): ' Approved' -> 'approved'. -#}
+{% macro clean_enum(column) -%}
+    lower(nullif(trim({{ column }}), ''))
+{%- endmacro %}
+
+{#- Parse a money amount held as text, allowing a ',' thousands separator: '1,363.02' -> 1363.02. -#}
+{% macro parse_amount(column, precision=18, scale=2) -%}
+    try_cast(replace(nullif(trim({{ column }}), ''), ',', '') as decimal({{ precision }}, {{ scale }}))
+{%- endmacro %}
