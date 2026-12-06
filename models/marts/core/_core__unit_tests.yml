@@ -1,0 +1,151 @@
+version: 2
+
+unit_tests:
+  - name: test_fct_clicks_bot_rule
+    description: >
+      Rule 3 at its edges: 9 clicks by a member in one minute are human, 10 by an anonymous visitor are all
+      bots; user agents match case-insensitively; a click on an unknown offer is not valid; views are not
+      clicks.
+    model: fct_clicks
+    overrides:
+      macros:
+        is_incremental: false
+    given:
+      - input: ref('stg_click_events')
+        rows:
+          - {event_id: n00, event_type: offer_click, offer_id: OF1, member_id: M1, actor_id: M1, occurred_at: '2026-03-01 10:00:00', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n01, event_type: offer_click, offer_id: OF1, member_id: M1, actor_id: M1, occurred_at: '2026-03-01 10:00:01', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n02, event_type: offer_click, offer_id: OF1, member_id: M1, actor_id: M1, occurred_at: '2026-03-01 10:00:02', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n03, event_type: offer_click, offer_id: OF1, member_id: M1, actor_id: M1, occurred_at: '2026-03-01 10:00:03', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n04, event_type: offer_click, offer_id: OF1, member_id: M1, actor_id: M1, occurred_at: '2026-03-01 10:00:04', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n05, event_type: offer_click, offer_id: OF1, member_id: M1, actor_id: M1, occurred_at: '2026-03-01 10:00:05', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n06, event_type: offer_click, offer_id: OF1, member_id: M1, actor_id: M1, occurred_at: '2026-03-01 10:00:06', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n07, event_type: offer_click, offer_id: OF1, member_id: M1, actor_id: M1, occurred_at: '2026-03-01 10:00:07', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n08, event_type: offer_click, offer_id: OF1, member_id: M1, actor_id: M1, occurred_at: '2026-03-01 10:00:08', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: t00, event_type: offer_click, offer_id: OF1, anonymous_id: A1, actor_id: A1, occurred_at: '2026-03-01 10:05:00', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: t01, event_type: offer_click, offer_id: OF1, anonymous_id: A1, actor_id: A1, occurred_at: '2026-03-01 10:05:01', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: t02, event_type: offer_click, offer_id: OF1, anonymous_id: A1, actor_id: A1, occurred_at: '2026-03-01 10:05:02', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: t03, event_type: offer_click, offer_id: OF1, anonymous_id: A1, actor_id: A1, occurred_at: '2026-03-01 10:05:03', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: t04, event_type: offer_click, offer_id: OF1, anonymous_id: A1, actor_id: A1, occurred_at: '2026-03-01 10:05:04', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: t05, event_type: offer_click, offer_id: OF1, anonymous_id: A1, actor_id: A1, occurred_at: '2026-03-01 10:05:05', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: t06, event_type: offer_click, offer_id: OF1, anonymous_id: A1, actor_id: A1, occurred_at: '2026-03-01 10:05:06', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: t07, event_type: offer_click, offer_id: OF1, anonymous_id: A1, actor_id: A1, occurred_at: '2026-03-01 10:05:07', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: t08, event_type: offer_click, offer_id: OF1, anonymous_id: A1, actor_id: A1, occurred_at: '2026-03-01 10:05:08', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: t09, event_type: offer_click, offer_id: OF1, anonymous_id: A1, actor_id: A1, occurred_at: '2026-03-01 10:05:09', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: u01, event_type: offer_click, offer_id: OF1, member_id: M2, actor_id: M2, occurred_at: '2026-03-01 11:00:00', user_agent: 'Mozilla/5.0 (compatible; GoogleBot/2.1)', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: u02, event_type: offer_click, offer_id: OF1, member_id: M2, actor_id: M2, occurred_at: '2026-03-01 11:00:00', user_agent: 'HeadlessChrome/120', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: u03, event_type: offer_click, offer_id: OF_UNKNOWN, member_id: M2, actor_id: M2, occurred_at: '2026-03-01 11:01:00', user_agent: 'Perkline-iOS/4.2', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: v01, event_type: offer_view, offer_id: OF1, member_id: M2, actor_id: M2, occurred_at: '2026-03-01 11:02:00', user_agent: 'Perkline-iOS/4.2', _loaded_at: '2026-04-01 06:00:00'}
+      - input: ref('stg_offers')
+        rows:
+          - {offer_id: OF1}
+    expect:
+      rows:
+          - {event_id: n00, actor_clicks_in_minute: 9, is_bot: false, bot_reason: null, is_valid: true}
+          - {event_id: n01, actor_clicks_in_minute: 9, is_bot: false, bot_reason: null, is_valid: true}
+          - {event_id: n02, actor_clicks_in_minute: 9, is_bot: false, bot_reason: null, is_valid: true}
+          - {event_id: n03, actor_clicks_in_minute: 9, is_bot: false, bot_reason: null, is_valid: true}
+          - {event_id: n04, actor_clicks_in_minute: 9, is_bot: false, bot_reason: null, is_valid: true}
+          - {event_id: n05, actor_clicks_in_minute: 9, is_bot: false, bot_reason: null, is_valid: true}
+          - {event_id: n06, actor_clicks_in_minute: 9, is_bot: false, bot_reason: null, is_valid: true}
+          - {event_id: n07, actor_clicks_in_minute: 9, is_bot: false, bot_reason: null, is_valid: true}
+          - {event_id: n08, actor_clicks_in_minute: 9, is_bot: false, bot_reason: null, is_valid: true}
+          - {event_id: t00, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
+          - {event_id: t01, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
+          - {event_id: t02, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
+          - {event_id: t03, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
+          - {event_id: t04, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
+          - {event_id: t05, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
+          - {event_id: t06, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
+          - {event_id: t07, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
+          - {event_id: t08, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
+          - {event_id: t09, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
+          - {event_id: u01, actor_clicks_in_minute: 2, is_bot: true, bot_reason: user_agent, is_valid: false}
+          - {event_id: u02, actor_clicks_in_minute: 2, is_bot: true, bot_reason: user_agent, is_valid: false}
+          - {event_id: u03, actor_clicks_in_minute: 1, is_bot: false, bot_reason: null, is_valid: false}
+
+  - name: test_fct_clicks_late_click_reflags_old_minute
+    description: >
+      Incremental run: an actor already has 9 human clicks in a minute; one late click for that minute
+      arrives in a new load. All 10 must come out as bots, the 9 old ones included, so the incremental
+      result matches a full refresh.
+    model: fct_clicks
+    overrides:
+      macros:
+        is_incremental: true
+    given:
+      - input: this
+        rows:
+          - {event_id: n00, actor_id: M1, member_id: M1, offer_id: OF1, clicked_at: '2026-03-01 10:00:00', is_offer_known: true, is_bot: false, is_valid: true, _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n01, actor_id: M1, member_id: M1, offer_id: OF1, clicked_at: '2026-03-01 10:00:01', is_offer_known: true, is_bot: false, is_valid: true, _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n02, actor_id: M1, member_id: M1, offer_id: OF1, clicked_at: '2026-03-01 10:00:02', is_offer_known: true, is_bot: false, is_valid: true, _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n03, actor_id: M1, member_id: M1, offer_id: OF1, clicked_at: '2026-03-01 10:00:03', is_offer_known: true, is_bot: false, is_valid: true, _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n04, actor_id: M1, member_id: M1, offer_id: OF1, clicked_at: '2026-03-01 10:00:04', is_offer_known: true, is_bot: false, is_valid: true, _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n05, actor_id: M1, member_id: M1, offer_id: OF1, clicked_at: '2026-03-01 10:00:05', is_offer_known: true, is_bot: false, is_valid: true, _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n06, actor_id: M1, member_id: M1, offer_id: OF1, clicked_at: '2026-03-01 10:00:06', is_offer_known: true, is_bot: false, is_valid: true, _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n07, actor_id: M1, member_id: M1, offer_id: OF1, clicked_at: '2026-03-01 10:00:07', is_offer_known: true, is_bot: false, is_valid: true, _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n08, actor_id: M1, member_id: M1, offer_id: OF1, clicked_at: '2026-03-01 10:00:08', is_offer_known: true, is_bot: false, is_valid: true, _loaded_at: '2026-04-01 06:00:00'}
+      - input: ref('stg_click_events')
+        rows:
+          - {event_id: n00, event_type: offer_click, offer_id: OF1, member_id: M1, actor_id: M1, occurred_at: '2026-03-01 10:00:00', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n01, event_type: offer_click, offer_id: OF1, member_id: M1, actor_id: M1, occurred_at: '2026-03-01 10:00:01', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n02, event_type: offer_click, offer_id: OF1, member_id: M1, actor_id: M1, occurred_at: '2026-03-01 10:00:02', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n03, event_type: offer_click, offer_id: OF1, member_id: M1, actor_id: M1, occurred_at: '2026-03-01 10:00:03', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n04, event_type: offer_click, offer_id: OF1, member_id: M1, actor_id: M1, occurred_at: '2026-03-01 10:00:04', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n05, event_type: offer_click, offer_id: OF1, member_id: M1, actor_id: M1, occurred_at: '2026-03-01 10:00:05', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n06, event_type: offer_click, offer_id: OF1, member_id: M1, actor_id: M1, occurred_at: '2026-03-01 10:00:06', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n07, event_type: offer_click, offer_id: OF1, member_id: M1, actor_id: M1, occurred_at: '2026-03-01 10:00:07', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n08, event_type: offer_click, offer_id: OF1, member_id: M1, actor_id: M1, occurred_at: '2026-03-01 10:00:08', user_agent: 'Mozilla/5.0', _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: n09, event_type: offer_click, offer_id: OF1, member_id: M1, actor_id: M1, occurred_at: '2026-03-01 10:00:09', user_agent: 'Mozilla/5.0', _loaded_at: '2026-05-01 06:00:00'}
+      - input: ref('stg_offers')
+        rows:
+          - {offer_id: OF1}
+    expect:
+      rows:
+          - {event_id: n00, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
+          - {event_id: n01, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
+          - {event_id: n02, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
+          - {event_id: n03, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
+          - {event_id: n04, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
+          - {event_id: n05, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
+          - {event_id: n06, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
+          - {event_id: n07, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
+          - {event_id: n08, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
+          - {event_id: n09, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
+
+  - name: test_int_order_attribution_window
+    description: >
+      Rule 11: click_id wins; otherwise the last valid click by the same member on the same offer within
+      7 days up to and including purchased_at (both edges included); clicks after the purchase, just
+      outside the window, by another member, on another offer, or invalid do not count.
+    model: int_order_attribution
+    given:
+      - input: ref('int_orders_latest_status')
+        rows:
+          - {order_id: O1, member_id: M1, offer_id: OF1, click_id: c_explicit, purchased_at: '2026-03-10 12:00:00'}
+          - {order_id: O2, member_id: M1, offer_id: OF1, click_id: null, purchased_at: '2026-03-10 12:00:00'}
+          - {order_id: O3, member_id: M2, offer_id: OF1, click_id: null, purchased_at: '2026-03-10 12:00:00'}
+          - {order_id: O4, member_id: M3, offer_id: OF1, click_id: null, purchased_at: '2026-03-10 12:00:00'}
+          - {order_id: O5, member_id: M4, offer_id: OF1, click_id: null, purchased_at: '2026-03-10 12:00:00'}
+      - input: ref('fct_clicks')
+        rows:
+          # M1: a valid click 2 days before wins over an older one; the later click is after the purchase
+          - {event_id: c_old, member_id: M1, offer_id: OF1, clicked_at: '2026-03-05 09:00:00', is_valid: true}
+          - {event_id: c_recent, member_id: M1, offer_id: OF1, clicked_at: '2026-03-08 09:00:00', is_valid: true}
+          - {event_id: c_bot, member_id: M1, offer_id: OF1, clicked_at: '2026-03-09 09:00:00', is_valid: false}
+          - {event_id: c_other_offer, member_id: M1, offer_id: OF2, clicked_at: '2026-03-10 11:00:00', is_valid: true}
+          - {event_id: c_after, member_id: M1, offer_id: OF1, clicked_at: '2026-03-10 12:00:01', is_valid: true}
+          # M2: exactly 7 days before counts
+          - {event_id: c_edge, member_id: M2, offer_id: OF1, clicked_at: '2026-03-03 12:00:00', is_valid: true}
+          # M3: one second outside the window does not
+          - {event_id: c_outside, member_id: M3, offer_id: OF1, clicked_at: '2026-03-03 11:59:59', is_valid: true}
+          # M4: a click at the purchase instant counts
+          - {event_id: c_same_instant, member_id: M4, offer_id: OF1, clicked_at: '2026-03-10 12:00:00', is_valid: true}
+    expect:
+      rows:
+          - {order_id: O1, attributed_click_id: c_explicit, attribution_method: click_id}
+          - {order_id: O2, attributed_click_id: c_recent, attribution_method: last_valid_click}
+          - {order_id: O3, attributed_click_id: c_edge, attribution_method: last_valid_click}
+          - {order_id: O4, attributed_click_id: null, attribution_method: unattributed}
+          - {order_id: O5, attributed_click_id: c_same_instant, attribution_method: last_valid_click}
+
