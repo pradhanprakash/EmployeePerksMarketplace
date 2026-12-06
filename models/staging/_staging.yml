@@ -16,6 +16,8 @@ models:
         data_tests:
           - accepted_values:
               arguments: {values: ['US', 'CA', 'GB']}
+              # warn, not error: a new country is a new market to review, not a wrong number. No metric
+              # depends on the employer's country.
               config: {severity: warn}
       - name: created_at
         description: When the employer was created (UTC).
@@ -221,7 +223,10 @@ models:
               config: {severity: warn}
       - name: member_id
         description: Member who placed the order (`member_ref` in the feed).
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_members_cdc'), field: member_id}
       - name: offer_id
         description: Offer the order was placed on.
         data_tests:

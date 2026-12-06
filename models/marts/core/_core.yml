@@ -19,6 +19,9 @@ models:
         data_tests:
           - relationships:
               arguments: {to: ref('stg_members_cdc'), field: member_id}
+              # warn, not error: the event feed can deliver a member's click before the members change
+              # log delivers the member (1 click after batch 1, whose member's insert arrives in batch 2).
+              # The click still counts; the link resolves on the next load.
               config: {severity: warn}
       - name: anonymous_id
         description: Anonymous visitor id, when not signed in.
@@ -86,10 +89,16 @@ models:
         description: Feed row the current status comes from.
       - name: member_id
         description: Member who bought.
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_members_cdc'), field: member_id}
       - name: employer_id
         description: The member's employer at `purchased_at` (rule 5).
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_employers'), field: employer_id}
       - name: plan_tier
         description: The employer's plan tier at `purchased_at` (rule 6).
         data_tests:

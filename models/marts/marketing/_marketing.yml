@@ -50,6 +50,9 @@ models:
         data_tests:
           - accepted_values:
               arguments: {values: ['basic', 'plus', 'premium']}
+              # warn, not error: `unknown` is a legitimate value (a click at a time the member or employer
+              # has no history) and the clicks are still counted, but it means the history models have a
+              # gap that should be looked at. It never appears on this data.
               config: {severity: warn}
       - name: valid_member_clicks
         description: Valid clicks made by members.
