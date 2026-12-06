@@ -130,8 +130,10 @@ a load touched, rebuild those rows completely, and replace them.
 - Changing `bot_click_threshold`, `bot_user_agent_pattern` or `attribution_window_days` needs a
   `--full-refresh` of both facts, because stored rows were computed with the old values.
 - A new input added to `fct_orders` must also be added to the lookup comparison, or it needs a full refresh.
-- First run on an empty warehouse: the incremental unit tests need the relations to exist, so run
-  `dbt seed` and `dbt run --empty` before the first `dbt build`.
+- Unit tests on an incremental model read the columns of `this` from the warehouse unless the fixture
+  gives them. On a fresh warehouse the relation does not exist yet, so the `this` fixtures in
+  `_core__unit_tests.yml` use `format: sql` with explicit types. A new incremental unit test must do the
+  same, or the first `dbt build` after `make load-1` fails.
 
 ## 5. Assumptions and data issues
 

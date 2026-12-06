@@ -27,8 +27,6 @@ ci:               ## what CI runs: lint, then batch 1 and batch 2 into a fresh w
 	rm -rf target/ci && mkdir -p target/ci
 	$(MAKE) lint
 	.venv/bin/python scripts/load_batch.py 1
-	$(DBT) seed
-	$(DBT) run --empty    # creates the incremental relations, which their unit tests need on a fresh warehouse
-	$(DBT) build
+	$(DBT) build          # first build on a fresh warehouse, exactly as in the README's first run
 	.venv/bin/python scripts/load_batch.py 2
 	$(DBT) build          # no --full-refresh: the incremental models must pick up batch 2 by themselves
