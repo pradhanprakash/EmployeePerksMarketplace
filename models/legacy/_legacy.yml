@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: offer_revenue_report
+    description: >
+      Finance's monthly offer revenue report, rebuilt on the core models. Same grain and the same first
+      columns as the old report (offer, merchant, month, orders, sales, revenue, clicks), with the
+      definitions corrected and the revenue split shown. Grain: one row per offer and UTC month with orders
+      or valid clicks. See docs/legacy_report_audit.md for what the old report got wrong.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [offer, month]
+    columns:
+      - name: offer
+        description: Offer id.
+        data_tests: [not_null]
+      - name: merchant
+        description: Merchant name of the offer.
+      - name: month
+        description: UTC month as `YYYY-MM`. Orders by month of `purchased_at`; clicks by month of the click.
+        data_tests: [not_null]
+      - name: orders
+        description: Approved orders (latest status) purchased in the month.
+      - name: sales
+        description: Sale amount of those orders, USD, 2 decimals.
+      - name: gross_commission
+        description: Commission on those orders, USD, before the employer share.
+      - name: employer_share
+        description: Employer share of the commission, USD, by plan tier at purchase.
+      - name: revenue
+        description: Net revenue, USD (gross_commission minus employer_share).
+      - name: clicks
+        description: Valid clicks on the offer in the month (no bots, no duplicates, no views).

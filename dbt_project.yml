@@ -25,6 +25,10 @@ models:
       +materialized: table
       core:
         +schema: core
+      finance:
+        +schema: finance
+      marketing:
+        +schema: marketing
     legacy:
       +schema: legacy
 
