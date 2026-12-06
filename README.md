@@ -204,12 +204,15 @@ go. We are most interested in:
 ## TODO: Security
 
 Findings from a security review of the whole repository on 2026-12-06: code, data, configuration, git history,
-CI and dependencies. None blocks running the project locally; each is a TODO before this runs on real data.
+CI and dependencies, re-checked later the same day against the final `main`. None blocks running the project
+locally; each is a TODO before this runs on real data. All nine findings are still open.
 
-**Checked and clean**
+**Checked and clean** (re-checked 2026-12-06)
 - No secrets in the code or anywhere in the git history (keys, tokens, passwords, private keys).
-- `pip-audit` reports no known vulnerabilities in the Python dependencies (`dbt-core`, `dbt-duckdb`, `duckdb`,
-  `sqlfluff`, `sqlfluff-templater-dbt`, `pre-commit`) as resolved on 2026-12-06.
+- `pip-audit` reports no known vulnerabilities in the project's Python dependencies (`dbt-core` 1.12.8,
+  `dbt-duckdb` 1.11.1, `duckdb` 1.5.6, `sqlfluff` 4.6.0, `sqlfluff-templater-dbt`, `pre-commit`) as resolved on
+  2026-12-06. It does flag `pip` 24.0 itself, the version that `python3.12 -m venv` puts in `.venv`: that is a
+  tool of the local environment, not a project dependency. Upgrade it with `.venv/bin/pip install -U pip`.
 - Generated files (`warehouse.duckdb`, `target/`, `dbt_packages/`, `.venv/`, logs) are ignored by git.
 
 **TODO**
@@ -225,3 +228,25 @@ CI and dependencies. None blocks running the project locally; each is a TODO bef
 | 7 | Low | Nothing stops a secret being committed: `.gitignore` has no `.env` pattern, and there is no secret-scanning hook. | `.gitignore`, `.pre-commit-config.yaml` | Ignore `.env*`. Add `detect-private-key` and `gitleaks` to pre-commit and CI. |
 | 8 | Low | `warehouse.duckdb` holds all the data, PII included, unencrypted on disk, and CI uploads dbt artefacts. | local disk, CI | On Snowflake, use role-based access, masking policies on PII columns, and separate dev and prod roles. Keep the warehouse file out of shared folders. |
 | 9 | Info | Dependency scanning is manual. | CI | Run `pip-audit` in CI on every pull request. |
+
+## Future governance principles
+
+How this project should be governed once it runs in production for Finance and Marketing.
+
+1. **Data ownership.** Every layer has a named owner. Data engineering owns `raw`, staging and the core facts
+   (`fct_clicks`, `fct_orders`). Finance owns the revenue marts (`fin_*` and the offer revenue report) and
+   Marketing owns the click and conversion marts (`mkt_*`). Owners approve changes to their models and answer
+   questions about their numbers.
+2. **Changing business rules.** The business rules above change only with sign-off from the team that owns the
+   affected marts, recorded in the pull request. Changing the bot threshold, the bot user-agent pattern or the
+   attribution window (`dbt_project.yml` vars) also needs a planned `--full-refresh` of both facts, because rows
+   already stored were computed with the old values.
+3. **Access and PII.** Least-privilege roles: analysts read marts, only pipelines and data engineers read `raw`
+   and staging. PII (member emails, IP addresses) is masked or tokenised, and raw data is kept only as long as
+   an agreed retention period. The open items in the security section are the starting backlog.
+4. **Data contracts and quality.** Each feed has a written contract (columns, types, keys, delivery schedule)
+   checked on arrival. Every test failure has an owner and a response time: `error` tests block the release and
+   are fixed the same day; `warn` tests are reviewed at least weekly and either fixed or explained.
+5. **Change management.** Every change goes through a pull request reviewed by a second engineer, and CI
+   (`make ci`) must pass before merge. Releases are versioned and tagged, and `DESIGN.md`, model descriptions
+   and these rules are updated in the same pull request as the code they describe.
