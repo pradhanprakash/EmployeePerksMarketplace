@@ -6,3 +6,6 @@ perkline:
       type: duckdb
       path: "{{ env_var('WAREHOUSE_PATH', 'warehouse.duckdb') }}"
       threads: 4
+      settings:
+        # Belt and braces: parsing never relies on the session zone, but timestamptz output would.
+        TimeZone: UTC
