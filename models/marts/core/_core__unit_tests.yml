@@ -112,3 +112,40 @@ unit_tests:
           - {event_id: n07, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
           - {event_id: n08, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
           - {event_id: n09, actor_clicks_in_minute: 10, is_bot: true, bot_reason: click_rate, is_valid: false}
+
+  - name: test_int_order_attribution_window
+    description: >
+      Rule 11: click_id wins; otherwise the last valid click by the same member on the same offer within
+      7 days up to and including purchased_at (both edges included); clicks after the purchase, just
+      outside the window, by another member, on another offer, or invalid do not count.
+    model: int_order_attribution
+    given:
+      - input: ref('int_orders_latest_status')
+        rows:
+          - {order_id: O1, member_id: M1, offer_id: OF1, click_id: c_explicit, purchased_at: '2026-03-10 12:00:00'}
+          - {order_id: O2, member_id: M1, offer_id: OF1, click_id: null, purchased_at: '2026-03-10 12:00:00'}
+          - {order_id: O3, member_id: M2, offer_id: OF1, click_id: null, purchased_at: '2026-03-10 12:00:00'}
+          - {order_id: O4, member_id: M3, offer_id: OF1, click_id: null, purchased_at: '2026-03-10 12:00:00'}
+          - {order_id: O5, member_id: M4, offer_id: OF1, click_id: null, purchased_at: '2026-03-10 12:00:00'}
+      - input: ref('fct_clicks')
+        rows:
+          # M1: a valid click 2 days before wins over an older one; the later click is after the purchase
+          - {event_id: c_old, member_id: M1, offer_id: OF1, clicked_at: '2026-03-05 09:00:00', is_valid: true}
+          - {event_id: c_recent, member_id: M1, offer_id: OF1, clicked_at: '2026-03-08 09:00:00', is_valid: true}
+          - {event_id: c_bot, member_id: M1, offer_id: OF1, clicked_at: '2026-03-09 09:00:00', is_valid: false}
+          - {event_id: c_other_offer, member_id: M1, offer_id: OF2, clicked_at: '2026-03-10 11:00:00', is_valid: true}
+          - {event_id: c_after, member_id: M1, offer_id: OF1, clicked_at: '2026-03-10 12:00:01', is_valid: true}
+          # M2: exactly 7 days before counts
+          - {event_id: c_edge, member_id: M2, offer_id: OF1, clicked_at: '2026-03-03 12:00:00', is_valid: true}
+          # M3: one second outside the window does not
+          - {event_id: c_outside, member_id: M3, offer_id: OF1, clicked_at: '2026-03-03 11:59:59', is_valid: true}
+          # M4: a click at the purchase instant counts
+          - {event_id: c_same_instant, member_id: M4, offer_id: OF1, clicked_at: '2026-03-10 12:00:00', is_valid: true}
+    expect:
+      rows:
+          - {order_id: O1, attributed_click_id: c_explicit, attribution_method: click_id}
+          - {order_id: O2, attributed_click_id: c_recent, attribution_method: last_valid_click}
+          - {order_id: O3, attributed_click_id: c_edge, attribution_method: last_valid_click}
+          - {order_id: O4, attributed_click_id: null, attribution_method: unattributed}
+          - {order_id: O5, attributed_click_id: c_same_instant, attribution_method: last_valid_click}
+

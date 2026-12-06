@@ -94,3 +94,52 @@ models:
         description: Date of the published rate used.
       - name: is_filled
         description: True when no rate was published that day and an earlier one was carried forward.
+
+  - name: int_orders_latest_status
+    description: >
+      Business rule 8: each order as of its most recent row in the affiliate feed. Grain: one row per
+      `order_id`.
+    columns:
+      - name: order_id
+        description: The order.
+        data_tests: [unique, not_null]
+      - name: latest_transaction_id
+        description: Feed row the current status comes from.
+        data_tests: [not_null]
+      - name: order_status
+        description: Current status.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['pending', 'approved', 'reversed']}
+      - name: first_reported_at
+        description: When the network first reported the order.
+      - name: last_reported_at
+        description: When the current status was reported.
+      - name: status_change_count
+        description: Number of distinct feed rows for the order.
+
+  - name: int_order_attribution
+    description: >
+      Business rule 11: the click each order belongs to. Grain: one row per `order_id`. The click in
+      `click_id` if there is one, otherwise the member's last valid click on the same offer within
+      `var('attribution_window_days')` days up to and including `purchased_at`, otherwise none.
+    columns:
+      - name: order_id
+        description: The order.
+        data_tests: [unique, not_null]
+      - name: attributed_click_id
+        description: event_id of the click the order belongs to; NULL when unattributed.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('fct_clicks'), field: event_id}
+              # warn, not error: the network can report an order before its click reaches the event feed
+              # (12 orders after batch 1, whose clicks arrive in batch 2). The order still belongs to
+              # that click (rule 11); the link resolves once the click lands.
+              config: {severity: warn}
+      - name: attribution_method
+        description: "`click_id`, `last_valid_click` or `unattributed`."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['click_id', 'last_valid_click', 'unattributed']}

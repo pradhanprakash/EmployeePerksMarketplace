@@ -60,3 +60,95 @@ models:
         data_tests: [not_null]
       - name: _loaded_at
         description: When the click was first loaded; the incremental watermark.
+
+  - name: fct_orders
+    description: >
+      Every affiliate order with its current status, USD amounts, commission, employer share, net revenue
+      and attribution (rules 5-11). Grain: one row per `order_id`. Revenue columns are 0 unless the order
+      is approved; revenue belongs to `purchased_month`.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "abs(commission_usd - employer_share_usd - net_revenue_usd) < 0.000001"
+    columns:
+      - name: order_id
+        description: The order.
+        data_tests: [unique, not_null]
+      - name: latest_transaction_id
+        description: Feed row the current status comes from.
+      - name: member_id
+        description: Member who bought.
+        data_tests: [not_null]
+      - name: employer_id
+        description: The member's employer at `purchased_at` (rule 5).
+        data_tests: [not_null]
+      - name: plan_tier
+        description: The employer's plan tier at `purchased_at` (rule 6).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['basic', 'plus', 'premium']}
+      - name: offer_id
+        description: Offer bought through.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_offers'), field: offer_id}
+      - name: purchased_at
+        description: When the purchase happened, UTC.
+        data_tests: [not_null]
+      - name: purchased_date
+        description: UTC date of the purchase; the FX rate date.
+      - name: purchased_month
+        description: First day of the purchase month; the month revenue belongs to (rule 10).
+      - name: order_status
+        description: Current status (rule 8).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['pending', 'approved', 'reversed']}
+      - name: is_revenue_earning
+        description: True for approved orders, the only ones that earn revenue.
+      - name: first_reported_at
+        description: When the network first reported the order.
+      - name: last_reported_at
+        description: When the current status was reported.
+      - name: status_change_count
+        description: Number of distinct feed rows for the order.
+      - name: sale_amount
+        description: Sale amount in the original currency.
+      - name: currency
+        description: Original currency.
+      - name: usd_per_unit
+        description: FX rate used (rule 9).
+      - name: sale_amount_usd
+        description: Sale amount in USD.
+        data_tests: [not_null]
+      - name: commission_type
+        description: "`rate` or `flat`, from the offer."
+      - name: order_commission_usd
+        description: Commission the order earns if approved (rate x sale USD, or the flat USD amount).
+        data_tests: [not_null]
+      - name: employer_share_pct
+        description: Employer share for the plan tier (rule 7).
+      - name: commission_usd
+        description: Gross commission earned (0 unless approved).
+      - name: employer_share_usd
+        description: Part of the commission that goes to the employer (0 unless approved).
+      - name: net_revenue_usd
+        description: "Rule 10: commission x (1 - employer share), 0 unless approved."
+      - name: attributed_click_id
+        description: event_id of the click the order belongs to (rule 11); NULL when unattributed.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('fct_clicks'), field: event_id}
+              # warn, not error: the network can report an order before its click reaches the event feed
+              # (12 orders after batch 1, whose clicks arrive in batch 2). The order still belongs to
+              # that click (rule 11); the link resolves once the click lands.
+              config: {severity: warn}
+      - name: attribution_method
+        description: "`click_id`, `last_valid_click` or `unattributed`."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['click_id', 'last_valid_click', 'unattributed']}
