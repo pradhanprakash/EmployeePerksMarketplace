@@ -1,0 +1,62 @@
+version: 2
+
+models:
+  - name: fct_clicks
+    description: >
+      Every offer click, deduplicated, with the bot flag and reason and the valid flag (rules 2-4).
+      Grain: one row per click (`event_id`). Incremental: new clicks by `_loaded_at` watermark, plus every
+      click in an (actor, UTC minute) that a new click touched, plus clicks whose offer was not yet known.
+      The bot threshold and user-agent pattern come from `var('bot_click_threshold')` and
+      `var('bot_user_agent_pattern')`.
+    columns:
+      - name: event_id
+        description: Click identifier from the event feed.
+        data_tests: [unique, not_null]
+      - name: offer_id
+        description: Offer clicked. NULL when the event carried none.
+      - name: member_id
+        description: Member who clicked, when signed in.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_members_cdc'), field: member_id}
+              config: {severity: warn}
+      - name: anonymous_id
+        description: Anonymous visitor id, when not signed in.
+      - name: actor_id
+        description: "`member_id`, or `anonymous_id` when there is no member: the actor the bot rate rule counts by."
+        data_tests: [not_null]
+      - name: actor_type
+        description: "`member` or `anonymous`."
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['member', 'anonymous']}
+      - name: clicked_at
+        description: When the click happened, UTC.
+        data_tests: [not_null]
+      - name: clicked_date
+        description: UTC date of the click.
+      - name: clicked_minute
+        description: UTC minute of the click (the bucket of the bot rate rule).
+      - name: user_agent
+        description: Browser or app user agent.
+      - name: actor_clicks_in_minute
+        description: Distinct clicks by the same actor in the same UTC minute, this click included.
+      - name: is_bot_user_agent
+        description: The user agent matches `var('bot_user_agent_pattern')`.
+      - name: is_bot_click_rate
+        description: The actor reached `var('bot_click_threshold')` clicks in this UTC minute.
+      - name: is_bot
+        description: Bot click by either part of rule 3. Excluded from every metric.
+        data_tests: [not_null]
+      - name: bot_reason
+        description: "`user_agent`, `click_rate`, `user_agent_and_click_rate`, or NULL for a human click."
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['user_agent', 'click_rate', 'user_agent_and_click_rate']}
+      - name: is_offer_known
+        description: The offer exists in the offers data.
+      - name: is_valid
+        description: "Rule 4: not a bot click and the offer exists."
+        data_tests: [not_null]
+      - name: _loaded_at
+        description: When the click was first loaded; the incremental watermark.
