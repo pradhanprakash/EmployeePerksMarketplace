@@ -1,5 +1,7 @@
 # Perkline: Senior Data Engineer take-home (dbt + DuckDB)
 
+> **Note:** I briefly used a GitHub repository during development, which went against the brief's instruction to keep the work local. It has since been deleted.
+
 Perkline runs an employee-perks marketplace. Employers buy a Perkline plan for their staff, members click on merchant
 offers, and when a member buys something the affiliate network pays Perkline a commission. Part of that commission
 goes back to the member's employer, depending on the employer's plan.
