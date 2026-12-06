@@ -62,7 +62,11 @@ models:
     description: >
       The members change log, typed. Grain: one row per change event (`lsn`). Not collapsed to current
       state, because the employer history needs every change, and deleted members keep their history.
-      Email is not carried (PII; no model needs it).
+      Email is PII, so only `email_hash` (md5 of the trimmed, lower-cased address) is carried.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "regexp_full_match(email_hash, '[0-9a-f]{32}')"
     columns:
       - name: lsn
         description: Log sequence number; orders the changes.
@@ -82,6 +86,11 @@ models:
           - not_null
           - relationships:
               arguments: {to: ref('stg_employers'), field: employer_id}
+      - name: email_hash
+        description: >
+          md5 of the member's email, trimmed and lower-cased first. Lets members be matched on email
+          without the address itself leaving the raw layer. `+N` aliases are not stripped.
+        data_tests: [not_null]
       - name: country_code
         description: ISO 3166-1 alpha-2 country code.
       - name: member_status

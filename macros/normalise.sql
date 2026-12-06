@@ -19,3 +19,12 @@
 {% macro parse_amount(column, precision=18, scale=2) -%}
     try_cast(replace(nullif(trim({{ column }}), ''), ',', '') as decimal({{ precision }}, {{ scale }}))
 {%- endmacro %}
+
+{#-
+    Hash an email address so it can be matched without being stored. The address is cleaned first
+    (trimmed, lower-cased) so ' Ana@X.com' and 'ana@x.com' hash alike. '+N' aliases are kept: they
+    are different addresses as far as the source system is concerned.
+-#}
+{% macro hash_email(column) -%}
+    md5(lower(nullif(trim({{ column }}), '')))
+{%- endmacro %}
