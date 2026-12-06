@@ -72,6 +72,12 @@ models:
       - dbt_utils.expression_is_true:
           arguments:
             expression: "abs(commission_usd - employer_share_usd - net_revenue_usd) < 0.000001"
+      - latest_row_wins:
+          arguments:
+            source_model: ref('stg_affiliate_transactions')
+            key: order_id
+            order_by: reported_at desc, transaction_id desc
+            columns: {order_status: order_status, latest_transaction_id: transaction_id}
     columns:
       - name: order_id
         description: The order.
