@@ -1,0 +1,24 @@
+version: 2
+
+unit_tests:
+  - name: test_int_employer_plan_tier_history_overlaps_and_ends
+    description: >
+      Rule 6: a contract applies from effective_from (inclusive) to effective_to (exclusive, empty = still
+      active), and where contracts overlap the one with the later effective_from wins. E1 has an open basic
+      contract overlapped by a premium one for February: basic, then premium, then basic again. E2's only
+      contract ends on 2026-02-01 with nothing after it: the employer has no tier from that day on (an
+      inclusive end would wrongly keep it on plus). The data has no contract that ends without a successor,
+      so only this test covers the exclusive end.
+    model: int_employer_plan_tier_history
+    given:
+      - input: ref('stg_employer_contracts')
+        rows:
+          - {contract_id: C1, employer_id: E1, plan_tier: basic, effective_from: '2026-01-01', effective_to: null}
+          - {contract_id: C2, employer_id: E1, plan_tier: premium, effective_from: '2026-02-01', effective_to: '2026-03-01'}
+          - {contract_id: C3, employer_id: E2, plan_tier: plus, effective_from: '2026-01-01', effective_to: '2026-02-01'}
+    expect:
+      rows:
+        - {employer_id: E1, contract_id: C1, plan_tier: basic, valid_from: '2026-01-01 00:00:00', valid_to: '2026-02-01 00:00:00'}
+        - {employer_id: E1, contract_id: C2, plan_tier: premium, valid_from: '2026-02-01 00:00:00', valid_to: '2026-03-01 00:00:00'}
+        - {employer_id: E1, contract_id: C1, plan_tier: basic, valid_from: '2026-03-01 00:00:00', valid_to: null}
+        - {employer_id: E2, contract_id: C3, plan_tier: plus, valid_from: '2026-01-01 00:00:00', valid_to: '2026-02-01 00:00:00'}
