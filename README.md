@@ -229,6 +229,28 @@ locally; each is a TODO before this runs on real data. All nine findings are sti
 | 8 | Low | `warehouse.duckdb` holds all the data, PII included, unencrypted on disk, and CI uploads dbt artefacts. | local disk, CI | On Snowflake, use role-based access, masking policies on PII columns, and separate dev and prod roles. Keep the warehouse file out of shared folders. |
 | 9 | Info | Dependency scanning is manual. | CI | Run `pip-audit` in CI on every pull request. |
 
+## TODO: Beyond the brief
+
+From an independent review of the final bundle on 2026-12-06: a fresh clone, `make setup`, batch 1 then batch 2
+into a fresh warehouse with `dbt build` after each, a `--full-refresh` comparison, and Q1-Q4 recomputed from
+`raw.*` with separate SQL. Every requirement of the brief is met and every number in `ANSWERS.md` reproduces.
+The items below are not asked for by the brief, but the project needs them before Finance and Marketing rely on
+it. The security items are in the section above and are not repeated here.
+
+| # | Priority | What to do | Why |
+|---|---|---|---|
+| 1 | High | Month-end close for Finance: snapshot `fin_revenue_monthly` at each close, and report later changes to a closed month as an explained restatement. | Late and re-sent data correctly changes past months (batch 2 changes January to March). Finance's complaint about the old report was that old months change on re-run. Without a close, the new report still does that, only correctly. |
+| 2 | High | Reconcile computed commission with the affiliate network's payment statements every month. | Today the numbers are only checked against the project's own rules. The network's statement is the only outside check that revenue is right. |
+| 3 | High | Add the incremental versus `--full-refresh` comparison to `make ci`: rebuild into a second warehouse and diff every table. | It is the brief's hardest guarantee, and so far it has only been checked by hand. This review found 0 differing rows in `fct_clicks` and `fct_orders`. |
+| 4 | Medium | Keep money as `decimal` from end to end. `order_commission_usd`, `commission_usd`, `employer_share_usd` and `net_revenue_usd` are `DOUBLE` in `fct_orders`. | In this review, 65 of 389 rows of `fin_offer_revenue_monthly` differed by about 1e-13 USD between the incremental run and a full refresh, because floats were summed in a different order. This is harmless at 2 decimals, but it breaks exact reconciliation and exact diffs. |
+| 5 | Medium | End the `int_fx_rates_daily` grid at the last date that is needed rather than `current_date`, and add a warn test when an order uses a rate older than a few days. | The grid runs to today, so on 2026-12-06 the last published rate (2026-04-30) is carried forward 220 days with no warning, and the table changes with the day it is built. |
+| 6 | Medium | Commit the `package-lock.yml` that `dbt deps` writes, and give `make setup` a way to install `dbt_utils` without dbt Hub (for example a git package source). | `packages.yml` resolves a version range at install time and needs `hub.getdbt.com`. Where that host is blocked, as in this review's sandbox, `make setup` fails, and `dbt_utils` 1.4.2 had to be installed by hand. |
+| 7 | Medium | Volume and anomaly checks on every load: rows per source per batch, the share of bot clicks, unattributed orders and filled FX days, with thresholds. | `DESIGN.md` section 7 lists these as monitoring, but nothing computes them yet. A half-empty feed would pass every current test. |
+| 8 | Medium | Enforce the governance principles in code: `contract: enforced: true` on the finance and marketing marts, `meta.owner`, dbt groups with `access: public` only on marts, and exposures for the Finance report and the Marketing dashboard. | The governance principles name owners and contracts, but nothing in the project enforces them. Exposures were left for later in the legacy report pull request. |
+| 9 | Low | Make source freshness useful: run `dbt source freshness` in the scheduled production job with alerts. | On this static data every source reports `ERROR STALE`, so the check runs nowhere today. |
+| 10 | Low | Write a definitions note for Finance and Marketing before the switch: what changed from the old report (pending orders excluded, FX, employer share, deduplication, bots), and that April is provisional. | Every historical number in the new report is lower than in the old one. Users should hear why before they see it. |
+| 11 | Low | Add a `make` target and a short runbook for changing the bot threshold, bot user-agent pattern or attribution window, with the `--full-refresh` of both facts that the change needs. | Changing those vars leaves stored rows computed with the old values until someone remembers to run a full refresh. |
+
 ## Future governance principles
 
 How this project should be governed once it runs in production for Finance and Marketing.
