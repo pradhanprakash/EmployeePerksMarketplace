@@ -178,9 +178,11 @@ where the data is known to be dirty and is handled downstream.
 | Orders' `click_id` relationships to clicks (3 tests) | warn (12) | pass | 12 batch 1 orders point at clicks that arrive in batch 2 |
 | `fct_clicks.member_id` relationship to members | warn (1) | pass | A member's CDC insert arrives in batch 2 |
 
-Result of the full run on a fresh warehouse: batch 1 PASS=160, WARN=5, ERROR=0; batch 2 PASS=164, WARN=1,
-ERROR=0. Custom generic tests (`no_overlapping_intervals`, `contiguous_intervals`) guard the histories, three
-singular tests check business rules, and unit tests cover timestamp parsing, the bot rule at 9 and 10 clicks,
+Result of the full run on a fresh warehouse: batch 1 PASS=164, WARN=5, ERROR=0; batch 2 PASS=168, WARN=1,
+ERROR=0. Custom generic tests (`no_overlapping_intervals`, `contiguous_intervals`) guard the histories, five
+singular tests check business rules (rules 7-12, including FX and commission for rule 9 and the conversion
+rate for rule 12), two warn-level singular tests flag stale FX rates and orders that drop out of the
+conversion rate, and unit tests cover timestamp parsing, the bot rule at 9 and 10 clicks,
 a late click re-flagging an old minute, the attribution window edges and the incremental scope of
 `fct_orders`.
 
