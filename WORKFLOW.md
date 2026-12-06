@@ -72,8 +72,23 @@ analyses (generate the answers from `dbt compile` output in CI).
 
 ## How I spent my time
 
-<!-- TODO(Maya): fill in your own split, for example staging 1.5h, core facts 2h, marts and answers 1h,
-     docs and tooling 1h. -->
+About 6 hours in total, close to the 5-6 hour time box.
+
+| Activity | Time |
+|---|---|
+| Setup (Python, dbt, DuckDB, first load) | 30 min |
+| Understanding what needed to be done: reading the brief and profiling the raw data, before building anything | 2 h |
+| Staging and core models | 45 min |
+| Macros | 15 min |
+| Incremental models | 30 min |
+| Testing | 1 h |
+| Marts | 20 min |
+| Legacy report audit | 15 min |
+| Docs | 30 min |
+| **Total** | **about 6 h 5 min** |
+
+The largest single block went to understanding the brief and the data first. That is where the data issues in
+`DESIGN.md` were found, and it is why the build itself went quickly.
 
 ## What I would do next
 
