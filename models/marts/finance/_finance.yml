@@ -1,0 +1,62 @@
+version: 2
+
+models:
+  - name: fin_revenue_monthly
+    description: >
+      Finance's monthly revenue (answers Q1). Grain: one row per purchase month (UTC). Approved orders only
+      (rule 8), USD (rule 9), net of the employer share at purchase time (rule 10). Rounded to cents after
+      summing.
+    columns:
+      - name: purchased_month
+        description: First day of the month of `purchased_at` (UTC).
+        data_tests: [unique, not_null]
+      - name: approved_orders
+        description: Orders whose latest status is `approved`.
+      - name: approved_sales_usd
+        description: Sale amount of approved orders, in USD.
+      - name: gross_commission_usd
+        description: Commission Perkline earns on approved orders, before the employer share.
+      - name: employer_share_usd
+        description: Part of the gross commission passed back to employers, by plan tier at purchase.
+      - name: net_revenue_usd
+        description: gross_commission_usd minus employer_share_usd.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "abs(gross_commission_usd - employer_share_usd - net_revenue_usd) <= 0.01"
+
+  - name: fin_offer_revenue_monthly
+    description: >
+      Orders and revenue per offer and purchase month, the base of the offer revenue report. Grain: one
+      row per (`offer_id`, `purchased_month`) that has orders. Counts cover every status; amounts cover
+      approved orders only. Amounts are not rounded so offers add up exactly to `fin_revenue_monthly`.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [offer_id, purchased_month]
+    columns:
+      - name: offer_id
+        description: Offer the orders were placed on.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_offers'), field: offer_id}
+      - name: purchased_month
+        description: First day of the month of `purchased_at` (UTC).
+        data_tests: [not_null]
+      - name: orders
+        description: All orders, whatever their latest status.
+      - name: approved_orders
+        description: Orders whose latest status is `approved`.
+      - name: pending_orders
+        description: Orders whose latest status is `pending`.
+      - name: reversed_orders
+        description: Orders whose latest status is `reversed`.
+      - name: approved_sales_usd
+        description: Sale amount of approved orders, USD. NULL when the offer has no approved order that month.
+      - name: gross_commission_usd
+        description: Commission on approved orders, USD, before the employer share.
+      - name: employer_share_usd
+        description: Employer share of that commission, USD.
+      - name: net_revenue_usd
+        description: Net revenue on approved orders, USD.
