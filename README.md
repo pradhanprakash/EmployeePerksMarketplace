@@ -228,3 +228,25 @@ locally; each is a TODO before this runs on real data. All nine findings are sti
 | 7 | Low | Nothing stops a secret being committed: `.gitignore` has no `.env` pattern, and there is no secret-scanning hook. | `.gitignore`, `.pre-commit-config.yaml` | Ignore `.env*`. Add `detect-private-key` and `gitleaks` to pre-commit and CI. |
 | 8 | Low | `warehouse.duckdb` holds all the data, PII included, unencrypted on disk, and CI uploads dbt artefacts. | local disk, CI | On Snowflake, use role-based access, masking policies on PII columns, and separate dev and prod roles. Keep the warehouse file out of shared folders. |
 | 9 | Info | Dependency scanning is manual. | CI | Run `pip-audit` in CI on every pull request. |
+
+## Future governance principles
+
+How this project should be governed once it runs in production for Finance and Marketing.
+
+1. **Data ownership.** Every layer has a named owner. Data engineering owns `raw`, staging and the core facts
+   (`fct_clicks`, `fct_orders`). Finance owns the revenue marts (`fin_*` and the offer revenue report) and
+   Marketing owns the click and conversion marts (`mkt_*`). Owners approve changes to their models and answer
+   questions about their numbers.
+2. **Changing business rules.** The business rules above change only with sign-off from the team that owns the
+   affected marts, recorded in the pull request. Changing the bot threshold, the bot user-agent pattern or the
+   attribution window (`dbt_project.yml` vars) also needs a planned `--full-refresh` of both facts, because rows
+   already stored were computed with the old values.
+3. **Access and PII.** Least-privilege roles: analysts read marts, only pipelines and data engineers read `raw`
+   and staging. PII (member emails, IP addresses) is masked or tokenised, and raw data is kept only as long as
+   an agreed retention period. The open items in the security section are the starting backlog.
+4. **Data contracts and quality.** Each feed has a written contract (columns, types, keys, delivery schedule)
+   checked on arrival. Every test failure has an owner and a response time: `error` tests block the release and
+   are fixed the same day; `warn` tests are reviewed at least weekly and either fixed or explained.
+5. **Change management.** Every change goes through a pull request reviewed by a second engineer, and CI
+   (`make ci`) must pass before merge. Releases are versioned and tagged, and `DESIGN.md`, model descriptions
+   and these rules are updated in the same pull request as the code they describe.
