@@ -41,6 +41,14 @@ Full evidence is in `docs/legacy_report_audit.md`. In short:
 15. Month taken by slicing the timestamp string instead of from a typed UTC timestamp.
 16. Read `raw.*` directly with no tests.
 
+Found in a later review (no number changes on this data):
+
+17. Money summed as floating point (`double`). Sales are `decimal` in the replacement; commission and revenue
+    are still `double` (README TODO item 4).
+18. The inner join to `raw.offers` silently dropped orders on an offer missing from the feed. Now a
+    `relationships` test and the reconciliation test fail instead.
+19. `order by` inside a model is not kept for anyone who queries it.
+
 ### The new report
 
 Same grain and the same first columns as before (`offer`, `merchant`, `month`, `orders`, `sales`, `revenue`,

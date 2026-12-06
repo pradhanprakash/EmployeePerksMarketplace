@@ -84,6 +84,20 @@ between loads although January did not change that much.
 16. **Built straight on `raw.*`, with no tests.** None of the above could be caught, and the report reads raw tables
     directly instead of going through sources and staging.
 
+### Latent (no number changes on this data)
+
+These were found in a later line-by-line review. None of them changes a number on the two batches, but each would
+give wrong or unstable numbers on other data.
+
+17. **Money in floating point.** `try_cast(... as double)` sums sales and revenue as `double`, so totals can drift in
+    the last digits and differ between runs. The replacement keeps sales in `decimal`. Commission and revenue are
+    still `double` in `fct_orders`: README TODO item 4.
+18. **Orders on an unknown offer disappear.** The inner `join raw.offers` drops any order whose offer is not in the
+    offers feed, with no warning. Every order's offer is in the feed today. In the replacement, an unknown offer fails
+    the `relationships` test on `fct_orders.offer_id`, and the reconciliation test, instead of vanishing.
+19. **`order by` inside the model.** A model is a view or a table, and ordering inside it is not kept for anyone
+    who queries it. It only costs a sort. The replacement has no `order by`; the reader sorts.
+
 ## Plan for the replacement
 
 The replacement keeps the file name `models/legacy/offer_revenue_report.sql` so Finance's existing query keeps working,
