@@ -15,5 +15,8 @@ clean-targets: ["target", "dbt_packages"]
 models:
   perkline:
     +materialized: view
+    staging:
+      +schema: staging
+      +materialized: view
     legacy:
       +schema: legacy
