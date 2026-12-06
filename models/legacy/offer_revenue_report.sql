@@ -28,9 +28,15 @@ click_months as (
 ),
 
 offer_months as (
-    select offer_id, month from order_months
+    select
+        offer_id,
+        month
+    from order_months
     union
-    select offer_id, month from click_months
+    select
+        offer_id,
+        month
+    from click_months
 )
 
 select

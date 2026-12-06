@@ -69,8 +69,9 @@ watermark as (
 
 orders_to_process as (
     -- 1. new or changed feed rows
-    select order_id from orders
-    where _loaded_at > (select loaded_at from watermark)
+    select o.order_id
+    from orders as o
+    where o._loaded_at > (select w.loaded_at from watermark as w)
 
     union
 
@@ -79,9 +80,10 @@ orders_to_process as (
     from orders as o
     where o.click_id is null
         and o.member_id in (
-            select member_id from {{ ref('stg_click_events') }}
-            where _loaded_at > (select loaded_at from watermark)
-                and member_id is not null
+            select e.member_id
+            from {{ ref('stg_click_events') }} as e
+            where e._loaded_at > (select w.loaded_at from watermark as w)
+                and e.member_id is not null
         )
 
     union

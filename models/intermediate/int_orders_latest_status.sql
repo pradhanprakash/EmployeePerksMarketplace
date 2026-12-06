@@ -20,7 +20,4 @@ select
     -- when the order's newest feed row was loaded: the watermark of the incremental fct_orders
     max(_loaded_at) over (partition by order_id) as _loaded_at
 from {{ ref('stg_affiliate_transactions') }}
-qualify row_number() over (
-    partition by order_id
-    order by reported_at desc, transaction_id desc
-) = 1
+qualify row_number() over (partition by order_id order by reported_at desc, transaction_id desc) = 1

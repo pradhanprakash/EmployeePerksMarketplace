@@ -8,5 +8,5 @@ inner join {{ ref('stg_offers') }} as o on c.offer_id = o.offer_id
 where c.click_date >= date '2026-03-01'
     and c.click_date < date '2026-04-01'
 group by c.offer_id, o.merchant_name
-order by valid_clicks desc, c.offer_id
+order by valid_clicks desc, c.offer_id asc
 limit 5

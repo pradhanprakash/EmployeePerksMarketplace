@@ -5,14 +5,26 @@
 -- valid_from / valid_to are timestamps at UTC midnight; valid_to is exclusive and NULL while open.
 -- An employer has no row (no tier) for any time that no contract covers.
 with contracts as (
-    select contract_id, employer_id, plan_tier, effective_from, effective_to
+    select
+        contract_id,
+        employer_id,
+        plan_tier,
+        effective_from,
+        effective_to
     from {{ ref('stg_employer_contracts') }}
 ),
 
 boundaries as (
-    select employer_id, effective_from as boundary from contracts
+    select
+        employer_id,
+        effective_from as boundary
+    from contracts
     union
-    select employer_id, effective_to from contracts where effective_to is not null
+    select
+        employer_id,
+        effective_to
+    from contracts
+    where effective_to is not null
 ),
 
 slices as (
@@ -32,13 +44,12 @@ winning as (
         c.plan_tier
     from slices as s
     inner join contracts as c
-        on c.employer_id = s.employer_id
-        and c.effective_from <= s.slice_from
-        and (c.effective_to is null or c.effective_to > s.slice_from)
-    qualify row_number() over (
-        partition by s.employer_id, s.slice_from
-        order by c.effective_from desc, c.contract_id desc
-    ) = 1
+        on s.employer_id = c.employer_id
+        and s.slice_from >= c.effective_from
+        and (c.effective_to is null or s.slice_from < c.effective_to)
+    qualify
+        row_number() over (partition by s.employer_id, s.slice_from order by c.effective_from desc, c.contract_id desc)
+        = 1
 ),
 
 islands as (

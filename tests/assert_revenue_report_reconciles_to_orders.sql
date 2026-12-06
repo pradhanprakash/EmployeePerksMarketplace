@@ -2,14 +2,20 @@
 -- in fct_orders, month by month. Any month where they disagree by a cent or more (the report rounds each
 -- row to cents, so allow half a cent per row) is returned.
 with orders as (
-    select purchased_month, count(*) as orders, sum(net_revenue_usd) as net_revenue
+    select
+        purchased_month,
+        count(*) as orders,
+        sum(net_revenue_usd) as net_revenue
     from {{ ref('fct_orders') }}
     where order_status = 'approved'
     group by purchased_month
 ),
 
 monthly as (
-    select purchased_month, approved_orders as orders, net_revenue_usd as net_revenue
+    select
+        purchased_month,
+        approved_orders as orders,
+        net_revenue_usd as net_revenue
     from {{ ref('fin_revenue_monthly') }}
 ),
 

@@ -7,12 +7,21 @@
 --   3. otherwise unattributed.
 -- A view, so the incremental fct_orders only computes it for the orders it reprocesses.
 with orders as (
-    select order_id, member_id, offer_id, click_id, purchased_at
+    select
+        order_id,
+        member_id,
+        offer_id,
+        click_id,
+        purchased_at
     from {{ ref('int_orders_latest_status') }}
 ),
 
 valid_member_clicks as (
-    select event_id, member_id, offer_id, clicked_at
+    select
+        event_id,
+        member_id,
+        offer_id,
+        clicked_at
     from {{ ref('fct_clicks') }}
     where is_valid and member_id is not null
 ),
@@ -25,13 +34,10 @@ last_valid_click as (
     inner join valid_member_clicks as c
         on o.member_id = c.member_id
         and o.offer_id = c.offer_id
-        and c.clicked_at <= o.purchased_at
+        and o.purchased_at >= c.clicked_at
         and c.clicked_at >= o.purchased_at - to_days({{ var('attribution_window_days') }})
     where o.click_id is null
-    qualify row_number() over (
-        partition by o.order_id
-        order by c.clicked_at desc, c.event_id desc
-    ) = 1
+    qualify row_number() over (partition by o.order_id order by c.clicked_at desc, c.event_id desc) = 1
 )
 
 select
