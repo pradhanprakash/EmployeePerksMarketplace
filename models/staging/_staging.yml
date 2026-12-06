@@ -1,0 +1,269 @@
+version: 2
+
+models:
+  - name: stg_employers
+    description: >
+      Employers, typed and cleaned. Grain: one row per `employer_id`, the newest version across the full
+      extracts. `is_in_latest_extract` is false for an employer that the newest extract no longer contains.
+    columns:
+      - name: employer_id
+        description: Natural key of the employer.
+        data_tests: [unique, not_null]
+      - name: employer_name
+        description: Display name.
+      - name: country_code
+        description: ISO 3166-1 alpha-2 country code, upper case.
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['US', 'CA', 'GB']}
+              config: {severity: warn}
+      - name: created_at
+        description: When the employer was created (UTC).
+      - name: is_in_latest_extract
+        description: True when the newest full extract still contains this employer.
+      - name: _batch_id
+        description: Batch that delivered the version kept.
+      - name: _loaded_at
+        description: When the version kept was loaded.
+
+  - name: stg_employer_contracts
+    description: >
+      Employer plan contracts, typed. Grain: one row per `contract_id`, the newest version across the full
+      extracts (later extracts fill in `effective_to` when a contract ends). Overlaps are kept as delivered.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "effective_to is null or effective_to > effective_from"
+    columns:
+      - name: contract_id
+        description: Natural key of the contract.
+        data_tests: [unique, not_null]
+      - name: employer_id
+        description: Employer the contract belongs to.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_employers'), field: employer_id}
+      - name: plan_tier
+        description: "`basic`, `plus` or `premium`."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['basic', 'plus', 'premium']}
+      - name: effective_from
+        description: First day the contract applies (inclusive).
+        data_tests: [not_null]
+      - name: effective_to
+        description: Day the contract stops applying (exclusive). NULL while still active.
+      - name: is_in_latest_extract
+        description: True when the newest full extract still contains this contract.
+
+  - name: stg_members_cdc
+    description: >
+      The members change log, typed. Grain: one row per change event (`lsn`). Not collapsed to current
+      state, because the employer history needs every change, and deleted members keep their history.
+      Email is not carried (PII; no model needs it).
+    columns:
+      - name: lsn
+        description: Log sequence number; orders the changes.
+        data_tests: [unique, not_null]
+      - name: operation
+        description: "`I` insert, `U` update, `D` delete."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['I', 'U', 'D']}
+      - name: member_id
+        description: Natural key of the member.
+        data_tests: [not_null]
+      - name: employer_id
+        description: Employer of the member as of this change.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_employers'), field: employer_id}
+      - name: country_code
+        description: ISO 3166-1 alpha-2 country code.
+      - name: member_status
+        description: "`active`, `suspended` or `deleted`."
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['active', 'suspended', 'deleted']}
+      - name: created_at
+        description: When the member was created (UTC).
+      - name: updated_at
+        description: When this change happened in the source (UTC). The employer history uses it as valid-from.
+        data_tests: [not_null]
+      - name: is_delete
+        description: True for a delete (`D`) event.
+
+  - name: stg_offers
+    description: >
+      Merchant offers, with both document shapes of the feed read into one set of columns and commission
+      normalised. Grain: one row per `offer_id`, the newest version across the full extracts.
+      `commission_type` is `rate` (commission = sale amount in USD x `commission_rate`) or `flat`
+      (commission = `commission_flat_amount` per order, in `commission_flat_currency`, always USD so far).
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: >
+              (commission_type = 'rate' and commission_rate > 0 and commission_rate < 1 and commission_flat_amount is null)
+              or (commission_type = 'flat' and commission_flat_amount > 0 and commission_rate is null)
+    columns:
+      - name: offer_id
+        description: Natural key of the offer.
+        data_tests: [unique, not_null]
+      - name: merchant_id
+        description: Merchant running the offer.
+        data_tests: [not_null]
+      - name: merchant_name
+        description: Merchant display name.
+      - name: category
+        description: Offer category, lower case.
+      - name: commission_type
+        description: "`rate` or `flat`."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['rate', 'flat']}
+      - name: commission_rate
+        description: Commission as a fraction of the sale amount (0.08 = 8%). Rate offers only. `"8%"` text is read as 0.08.
+      - name: commission_flat_amount
+        description: Flat commission per order. Flat offers only.
+      - name: commission_flat_currency
+        description: Currency of the flat commission. Business rule 9 says flat commissions are USD.
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['USD']}
+      - name: is_active
+        description: Whether the merchant API reports the offer as active.
+      - name: source_updated_at
+        description: When the merchant API last changed the offer (UTC).
+      - name: is_in_latest_extract
+        description: True when the newest full extract still contains this offer.
+
+  - name: stg_click_events
+    description: >
+      Web and app events, parsed, with `occurred_at` normalised to UTC from all five source formats.
+      Grain: one row per `event_id` (both `offer_click` and `offer_view`). Redeliveries are removed and
+      the first delivery wins, so a row never changes after it is first loaded. Bot and validity flags
+      are not applied here; that is `fct_clicks`.
+    columns:
+      - name: event_id
+        description: Natural key of the event.
+        data_tests: [unique, not_null]
+      - name: event_type
+        description: "`offer_click` or `offer_view`."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['offer_click', 'offer_view']}
+      - name: occurred_at
+        description: When the event happened, UTC (naive TIMESTAMP).
+        data_tests: [not_null]
+      - name: occurred_date
+        description: UTC calendar date of `occurred_at`.
+      - name: offer_id
+        description: Offer the event is about. NULL on a few events; such clicks can never be valid.
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: member_id
+        description: Member who clicked, when logged in.
+      - name: anonymous_id
+        description: Anonymous visitor id, when no member is known.
+      - name: actor_id
+        description: "`member_id`, or `anonymous_id` when there is no member: the actor for the bot rule."
+        data_tests: [not_null]
+      - name: actor_type
+        description: "`member` or `anonymous`."
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['member', 'anonymous']}
+      - name: user_agent
+        description: Client user agent string.
+      - name: ip_address
+        description: Client IP of the delivery kept (copies can differ).
+      - name: occurred_at_raw
+        description: "`occurred_at` exactly as delivered, for auditing the parser."
+      - name: delivery_count
+        description: How many times this event_id has been delivered so far (1 = no duplicates).
+      - name: _batch_id
+        description: Batch of the first delivery.
+      - name: _loaded_at
+        description: When the first delivery was loaded. Incremental models downstream use it as the watermark.
+
+  - name: stg_affiliate_transactions
+    description: >
+      Affiliate network status changes, typed. Grain: one row per `transaction_id` (one status change of
+      one order). Re-sent rows are removed. One row per order (latest `reported_at`) is built in `fct_orders`.
+    columns:
+      - name: transaction_id
+        description: Natural key of the status change.
+        data_tests: [unique, not_null]
+      - name: order_id
+        description: The order this status change belongs to.
+        data_tests: [not_null]
+      - name: click_id
+        description: Click (`event_id`) the network attributes the order to. NULL when not given.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_click_events'), field: event_id}
+              config: {severity: warn}
+      - name: member_id
+        description: Member who placed the order (`member_ref` in the feed).
+        data_tests: [not_null]
+      - name: offer_id
+        description: Offer the order was placed on.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_offers'), field: offer_id}
+      - name: purchased_at
+        description: When the order was placed (UTC).
+        data_tests: [not_null]
+      - name: purchased_date
+        description: UTC date of `purchased_at`; the FX rate date.
+      - name: sale_amount
+        description: Sale amount in `currency`; thousands separators removed.
+        data_tests: [not_null]
+      - name: currency
+        description: ISO 4217 code, upper case.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['USD', 'CAD', 'EUR', 'GBP']}
+      - name: order_status
+        description: "`pending`, `approved` or `reversed`."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['pending', 'approved', 'reversed']}
+      - name: reported_at
+        description: When the network reported this status (UTC). The latest one per order is the current status.
+        data_tests: [not_null]
+
+  - name: stg_fx_rates
+    description: >
+      Daily FX rates. Grain: one row per (`rate_date`, `currency`). Non-USD only; USD is 1. Weekend and
+      holiday gaps are not filled here.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [rate_date, currency]
+    columns:
+      - name: rate_date
+        description: Date of the rate.
+        data_tests: [not_null]
+      - name: currency
+        description: ISO 4217 code, upper case.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['CAD', 'EUR', 'GBP']}
+      - name: usd_per_unit
+        description: USD for one unit of `currency`.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0, inclusive: false}
