@@ -10,7 +10,7 @@ staging model that types, cleans and deduplicates it, with one stated grain. Not
 |---|---|---|
 | `stg_employers` | one row per `employer_id` | newest version from the full extracts, `is_in_latest_extract` flag |
 | `stg_employer_contracts` | one row per `contract_id` | newest version (later extracts fill in `effective_to`), dates typed, overlaps kept as delivered |
-| `stg_members_cdc` | one row per change (`lsn`) | typed log, not collapsed, so deleted members keep their history; email dropped (PII, unused) |
+| `stg_members_cdc` | one row per change (`lsn`) | typed log, not collapsed, so deleted members keep their history; email dropped (PII, unused); later replaced by a hash, see `fix-staging-member-email-hash.md` |
 | `stg_offers` | one row per `offer_id` | reads both document shapes; commission normalised to `commission_type` + `commission_rate` / `commission_flat_amount` |
 | `stg_click_events` | one row per `event_id` | five timestamp formats parsed to UTC, redeliveries removed (first delivery wins), `actor_id` for the bot rule |
 | `stg_affiliate_transactions` | one row per `transaction_id` | re-sent rows removed, `1,363.02` amounts parsed, currency upper-cased |
