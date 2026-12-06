@@ -30,11 +30,8 @@ deduplicated as (
         count(*) over (partition by event_id) as delivery_count
     from parsed
     where event_id is not null
-    qualify row_number() over (
-        partition by event_id
-        -- payload_text only breaks ties between copies delivered in the same load, deterministically
-        order by _loaded_at, _batch_id, payload_text
-    ) = 1
+    -- payload_text only breaks ties between copies delivered in the same load, deterministically
+    qualify row_number() over (partition by event_id order by _loaded_at, _batch_id, payload_text) = 1
 )
 
 select

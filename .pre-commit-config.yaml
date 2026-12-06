@@ -1,0 +1,26 @@
+# Install once with `make setup` (it runs `pre-commit install`), or `.venv/bin/pre-commit install`.
+# Run on everything with `.venv/bin/pre-commit run --all-files` (`make lint` does this).
+# The SQLFluff hooks use the dbt templater (profiles_dir is set in .sqlfluff), so `make setup` (dbt deps)
+# must have run first.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+        exclude: ^data/
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+        exclude: ^data/
+  - repo: https://github.com/sqlfluff/sqlfluff
+    rev: 4.6.0
+    hooks:
+      - id: sqlfluff-lint
+        files: ^(models|tests|analyses)/.*\.sql$
+        additional_dependencies: ['dbt-duckdb>=1.10,<2.0', 'sqlfluff-templater-dbt==4.6.0']
+      - id: sqlfluff-fix
+        stages: [manual]
+        files: ^(models|tests|analyses)/.*\.sql$
+        additional_dependencies: ['dbt-duckdb>=1.10,<2.0', 'sqlfluff-templater-dbt==4.6.0']

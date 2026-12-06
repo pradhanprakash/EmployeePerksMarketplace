@@ -11,17 +11,19 @@ with valid_member_clicks as (
         coalesce(t.plan_tier, 'unknown') as plan_tier
     from {{ ref('fct_clicks') }} as c
     left join {{ ref('int_member_employer_history') }} as e
-        on e.member_id = c.member_id
+        on c.member_id = e.member_id
         and {{ is_valid_at('c.clicked_at', 'e') }}
     left join {{ ref('int_employer_plan_tier_history') }} as t
-        on t.employer_id = e.employer_id
+        on e.employer_id = t.employer_id
         and {{ is_valid_at('c.clicked_at', 't') }}
     where c.is_valid
         and c.member_id is not null
 ),
 
 converted as (
-    select attributed_click_id, count(*) as orders
+    select
+        attributed_click_id,
+        count(*) as orders
     from {{ ref('fct_orders') }}
     where attributed_click_id is not null
         and order_status <> 'reversed'

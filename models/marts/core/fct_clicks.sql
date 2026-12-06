@@ -36,13 +36,16 @@ with clicks as (
 {% if is_incremental() %}
 
 new_clicks as (
-    select * from clicks
+    select c.*
+    from clicks as c
     -- an empty target (first run after `--empty`, or a truncated table) means "load everything"
-    where _loaded_at > (select coalesce(max(_loaded_at), timestamp '1900-01-01') from {{ this }})
+    where c._loaded_at > (select coalesce(max(t._loaded_at), timestamp '1900-01-01') from {{ this }} as t)
 ),
 
 touched_actor_minutes as (
-    select distinct actor_id, date_trunc('minute', clicked_at) as clicked_minute
+    select distinct
+        actor_id,
+        date_trunc('minute', clicked_at) as clicked_minute
     from new_clicks
     where actor_id is not null
 ),
@@ -80,7 +83,7 @@ actor_minutes as (
         date_trunc('minute', c.clicked_at) as clicked_minute,
         count(distinct c.event_id) as clicks_in_minute
     from clicks as c
-    where c.actor_id in (select actor_id from clicks_in_scope)
+    where c.actor_id in (select s.actor_id from clicks_in_scope as s)
     group by 1, 2
 ),
 

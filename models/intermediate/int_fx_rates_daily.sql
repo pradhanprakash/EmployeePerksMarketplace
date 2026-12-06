@@ -2,16 +2,20 @@
 -- every currency including USD (rate 1). Rule 9: a day without a published rate (weekends, holidays,
 -- a late feed) uses the most recent earlier rate; `is_filled` says when that happened.
 with rates as (
-    select rate_date, currency, usd_per_unit from {{ ref('stg_fx_rates') }}
+    select
+        rate_date,
+        currency,
+        usd_per_unit
+    from {{ ref('stg_fx_rates') }}
 ),
 
 days as (
     select cast(day as date) as rate_date
     from range(
-        (select min(rate_date) from rates),
-        greatest((select max(rate_date) from rates), current_date) + 1,
-        interval 1 day
-    ) as t(day)
+            (select min(rate_date) from rates),
+            greatest((select max(rate_date) from rates), current_date) + 1,
+            interval 1 day
+        ) as t (day)
 ),
 
 currencies as (
@@ -19,7 +23,9 @@ currencies as (
 ),
 
 grid as (
-    select d.rate_date, c.currency
+    select
+        d.rate_date,
+        c.currency
     from days as d
     cross join currencies as c
 ),
