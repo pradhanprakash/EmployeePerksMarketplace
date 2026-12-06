@@ -6,7 +6,7 @@ How this project was built: branches, order, testing, and how it would run in a 
 
 - The first commit is the assessment as received and is never changed, so every change can be diffed
   against it.
-- Each piece of work is a branch named for what it delivers (`feature/…`, `fix/…`, `docs/…`), merged into
+- Each piece of work is a branch named for what it delivers (`feature/…`, `fix/…`, `docs/…`, `test/…`), merged into
   `main` with `git merge --no-ff` as if it were a pull request, and kept afterwards. Each branch has the
   pull request it would have opened in `docs/pull_requests/<branch>.md`: what changed and why, how it was
   tested, what a reviewer should look at, and what is left for later.
@@ -26,6 +26,15 @@ How this project was built: branches, order, testing, and how it would run in a 
 | 6 | `docs/design` | `DESIGN.md` |
 | 7 | `feature/ci-tooling` | SQLFluff, pre-commit, `make ci`, the CI workflow file |
 | 8 | `docs/workflow` | This file |
+| 9 | `docs/security-todo` | Security review findings as a TODO section in `README.md` |
+| 10 | `fix/unit-tests-fresh-warehouse` | Typed `this` fixtures so the first `dbt build` passes on a fresh warehouse; `make ci` no longer needs a workaround |
+| 11 | `docs/submission-note` | Note in `README.md` on the GitHub repository used during development |
+| 12 | `docs/security-and-governance` | Security review re-checked on the final `main`; future governance principles |
+| 13 | `docs/todo-beyond-brief` | Independent review of the bundle; what the project needs beyond the brief, as a README TODO |
+| 14 | `test/fx-and-conversion-rules` | Tests for business rules 9 (FX and commission) and 12 (conversion rate) |
+| 15 | `test/rule-6-and-8-coverage` | `latest_row_wins` custom generic test (rule 8), rule 6 tests, missing relationships; every one of 23 deliberate bugs now fails a test |
+| 16 | `docs/legacy-report-latent-problems` | Three more problems of the old revenue report (17-19) |
+| 17 | `docs/workflow-branch-table` | This table brought up to date |
 
 ## Why that order
 
