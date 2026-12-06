@@ -149,3 +149,60 @@ unit_tests:
           - {order_id: O4, attributed_click_id: null, attribution_method: unattributed}
           - {order_id: O5, attributed_click_id: c_same_instant, attribution_method: last_valid_click}
 
+
+  - name: test_fct_orders_incremental_scope
+    description: >
+      Incremental run of fct_orders: only orders whose inputs changed are reprocessed. O1 is unchanged and
+      must not be re-emitted; O2's stored plan tier is stale (a contract changed); O3 has a new feed row
+      after the watermark; O4 has no click_id and its member has a new click. Watermark: 2026-04-01 06:00.
+    model: fct_orders
+    overrides:
+      macros:
+        is_incremental: true
+    given:
+      - input: this
+        rows:
+          - {order_id: O1, usd_per_unit: 1, employer_id: E1, plan_tier: premium, employer_share_pct: 0.2, commission_type: rate, commission_rate: 0.1, _loaded_at: '2026-04-01 06:00:00'}
+          - {order_id: O2, usd_per_unit: 1, employer_id: E1, plan_tier: basic, employer_share_pct: 0.0, commission_type: rate, commission_rate: 0.1, _loaded_at: '2026-04-01 06:00:00'}
+          - {order_id: O3, usd_per_unit: 1, employer_id: E1, plan_tier: premium, employer_share_pct: 0.2, commission_type: rate, commission_rate: 0.1, _loaded_at: '2026-04-01 06:00:00'}
+          - {order_id: O4, usd_per_unit: 1, employer_id: E1, plan_tier: premium, employer_share_pct: 0.2, commission_type: rate, commission_rate: 0.1, _loaded_at: '2026-04-01 06:00:00'}
+      - input: ref('int_orders_latest_status')
+        rows:
+          - {order_id: O1, member_id: M1, offer_id: OF1, click_id: c1, purchased_at: '2026-03-10 12:00:00', purchased_date: '2026-03-10', order_status: approved, sale_amount: 100, currency: USD, _loaded_at: '2026-04-01 06:00:00'}
+          - {order_id: O2, member_id: M2, offer_id: OF1, click_id: c2, purchased_at: '2026-03-10 12:00:00', purchased_date: '2026-03-10', order_status: approved, sale_amount: 100, currency: USD, _loaded_at: '2026-04-01 06:00:00'}
+          - {order_id: O3, member_id: M3, offer_id: OF1, click_id: c3, purchased_at: '2026-03-10 12:00:00', purchased_date: '2026-03-10', order_status: approved, sale_amount: 100, currency: USD, _loaded_at: '2026-05-01 06:00:00'}
+          - {order_id: O4, member_id: M4, offer_id: OF1, click_id: null, purchased_at: '2026-03-10 12:00:00', purchased_date: '2026-03-10', order_status: approved, sale_amount: 100, currency: USD, _loaded_at: '2026-04-01 06:00:00'}
+      - input: ref('int_fx_rates_daily')
+        rows:
+          - {rate_date: '2026-03-10', currency: USD, usd_per_unit: 1}
+      - input: ref('int_member_employer_history')
+        rows:
+          - {member_id: M1, employer_id: E1, valid_from: '2025-01-01 00:00:00', valid_to: null}
+          - {member_id: M2, employer_id: E1, valid_from: '2025-01-01 00:00:00', valid_to: null}
+          - {member_id: M3, employer_id: E1, valid_from: '2025-01-01 00:00:00', valid_to: null}
+          - {member_id: M4, employer_id: E1, valid_from: '2025-01-01 00:00:00', valid_to: null}
+      - input: ref('int_employer_plan_tier_history')
+        rows:
+          - {employer_id: E1, plan_tier: premium, valid_from: '2025-01-01 00:00:00', valid_to: null}
+      - input: ref('plan_tier_employer_shares')
+        rows:
+          - {plan_tier: basic, employer_share_pct: 0.0}
+          - {plan_tier: premium, employer_share_pct: 0.2}
+      - input: ref('stg_offers')
+        rows:
+          - {offer_id: OF1, commission_type: rate, commission_rate: 0.1}
+      - input: ref('stg_click_events')
+        rows:
+          - {event_id: c_old, member_id: M1, _loaded_at: '2026-04-01 06:00:00'}
+          - {event_id: c_new, member_id: M4, _loaded_at: '2026-05-01 06:00:00'}
+      - input: ref('int_order_attribution')
+        rows:
+          - {order_id: O1, attributed_click_id: c1, attribution_method: click_id}
+          - {order_id: O2, attributed_click_id: c2, attribution_method: click_id}
+          - {order_id: O3, attributed_click_id: c3, attribution_method: click_id}
+          - {order_id: O4, attributed_click_id: c_new, attribution_method: last_valid_click}
+    expect:
+      rows:
+        - {order_id: O2, plan_tier: premium, commission_usd: 10, employer_share_usd: 2, net_revenue_usd: 8, attributed_click_id: c2}
+        - {order_id: O3, plan_tier: premium, commission_usd: 10, employer_share_usd: 2, net_revenue_usd: 8, attributed_click_id: c3}
+        - {order_id: O4, plan_tier: premium, commission_usd: 10, employer_share_usd: 2, net_revenue_usd: 8, attributed_click_id: c_new}

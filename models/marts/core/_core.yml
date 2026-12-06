@@ -65,7 +65,9 @@ models:
     description: >
       Every affiliate order with its current status, USD amounts, commission, employer share, net revenue
       and attribution (rules 5-11). Grain: one row per `order_id`. Revenue columns are 0 unless the order
-      is approved; revenue belongs to `purchased_month`.
+      is approved; revenue belongs to `purchased_month`. Incremental: an order is reprocessed when its
+      feed rows, its member's clicks, or any of its lookups (FX rate, employer, plan tier, share, offer
+      commission) changed since the last run.
     data_tests:
       - dbt_utils.expression_is_true:
           arguments:
@@ -126,6 +128,10 @@ models:
         data_tests: [not_null]
       - name: commission_type
         description: "`rate` or `flat`, from the offer."
+      - name: commission_rate
+        description: Offer commission as a fraction of the sale (rate offers).
+      - name: commission_flat_amount
+        description: Offer flat commission in USD per order (flat offers).
       - name: order_commission_usd
         description: Commission the order earns if approved (rate x sale USD, or the flat USD amount).
         data_tests: [not_null]
@@ -152,3 +158,5 @@ models:
           - not_null
           - accepted_values:
               arguments: {values: ['click_id', 'last_valid_click', 'unattributed']}
+      - name: _loaded_at
+        description: When the order's newest feed row was loaded; the incremental watermark.

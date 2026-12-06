@@ -1,9 +1,11 @@
+{{ config(materialized='view') }}
 -- Grain: one row per order (order_id): the click the order is attributed to (rule 11).
 --   1. the click in the order's click_id, when there is one;
 --   2. otherwise the member's last valid click on the same offer in the window
 --      [purchased_at - var('attribution_window_days') days, purchased_at], both ends inclusive
 --      (ties on clicked_at go to the higher event_id, so the result is deterministic);
 --   3. otherwise unattributed.
+-- A view, so the incremental fct_orders only computes it for the orders it reprocesses.
 with orders as (
     select order_id, member_id, offer_id, click_id, purchased_at
     from {{ ref('int_orders_latest_status') }}
