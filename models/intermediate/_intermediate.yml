@@ -118,6 +118,8 @@ models:
         description: When the current status was reported.
       - name: status_change_count
         description: Number of distinct feed rows for the order.
+      - name: _loaded_at
+        description: When the order's newest feed row was loaded.
 
   - name: int_order_attribution
     description: >
