@@ -19,6 +19,9 @@ models:
         data_tests:
           - relationships:
               arguments: {to: ref('stg_members_cdc'), field: member_id}
+              # warn, not error: the event feed can deliver a member's click before the members change
+              # log delivers the member (1 click after batch 1, whose member's insert arrives in batch 2).
+              # The click still counts; the link resolves on the next load.
               config: {severity: warn}
       - name: anonymous_id
         description: Anonymous visitor id, when not signed in.
@@ -72,6 +75,12 @@ models:
       - dbt_utils.expression_is_true:
           arguments:
             expression: "abs(commission_usd - employer_share_usd - net_revenue_usd) < 0.000001"
+      - latest_row_wins:
+          arguments:
+            source_model: ref('stg_affiliate_transactions')
+            key: order_id
+            order_by: reported_at desc, transaction_id desc
+            columns: {order_status: order_status, latest_transaction_id: transaction_id}
     columns:
       - name: order_id
         description: The order.
@@ -80,10 +89,16 @@ models:
         description: Feed row the current status comes from.
       - name: member_id
         description: Member who bought.
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_members_cdc'), field: member_id}
       - name: employer_id
         description: The member's employer at `purchased_at` (rule 5).
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_employers'), field: employer_id}
       - name: plan_tier
         description: The employer's plan tier at `purchased_at` (rule 6).
         data_tests:

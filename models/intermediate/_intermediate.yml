@@ -99,6 +99,13 @@ models:
     description: >
       Business rule 8: each order as of its most recent row in the affiliate feed. Grain: one row per
       `order_id`.
+    data_tests:
+      - latest_row_wins:
+          arguments:
+            source_model: ref('stg_affiliate_transactions')
+            key: order_id
+            order_by: reported_at desc, transaction_id desc
+            columns: {order_status: order_status, latest_transaction_id: transaction_id}
     columns:
       - name: order_id
         description: The order.
@@ -129,7 +136,11 @@ models:
     columns:
       - name: order_id
         description: The order.
-        data_tests: [unique, not_null]
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: ref('int_orders_latest_status'), field: order_id}
       - name: attributed_click_id
         description: event_id of the click the order belongs to; NULL when unattributed.
         data_tests:

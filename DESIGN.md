@@ -178,13 +178,21 @@ where the data is known to be dirty and is handled downstream.
 | Orders' `click_id` relationships to clicks (3 tests) | warn (12) | pass | 12 batch 1 orders point at clicks that arrive in batch 2 |
 | `fct_clicks.member_id` relationship to members | warn (1) | pass | A member's CDC insert arrives in batch 2 |
 
-Result of the full run on a fresh warehouse: batch 1 PASS=164, WARN=5, ERROR=0; batch 2 PASS=168, WARN=1,
-ERROR=0. Custom generic tests (`no_overlapping_intervals`, `contiguous_intervals`) guard the histories, five
-singular tests check business rules (rules 7-12, including FX and commission for rule 9 and the conversion
-rate for rule 12), two warn-level singular tests flag stale FX rates and orders that drop out of the
-conversion rate, and unit tests cover timestamp parsing, the bot rule at 9 and 10 clicks,
-a late click re-flagging an old minute, the attribution window edges and the incremental scope of
-`fct_orders`.
+Result of the full run on a fresh warehouse: batch 1 PASS=172, WARN=5, ERROR=0; batch 2 PASS=176, WARN=1,
+ERROR=0.
+
+- **Custom generic tests.** `contiguous_intervals` (no gaps or overlaps, and exactly one open-ended row per
+  member) and `no_overlapping_intervals` guard the histories. `latest_row_wins` checks that a one-row-per-key
+  model takes the newest row of its source (rule 8): a wrong sort direction would pass every other test.
+- **Singular tests.** Six check business rules: plan tier from contracts (rule 6), net revenue and employer
+  share (rules 7, 8, 10), FX and commission (rule 9), attribution (rule 11), conversion rate (rule 12) and the
+  revenue report reconciling to the orders. Two warn-level ones flag stale FX rates and orders that drop out
+  of the conversion rate.
+- **Unit tests** cover timestamp parsing, first delivery of a click, every commission format, the bot rule at
+  9 and 10 clicks, a late click re-flagging an old minute, the attribution window edges, overlapping contracts
+  and a contract that ends with no successor, and the incremental scope of `fct_orders`.
+- **Mutation check.** 23 deliberate bugs, one at a time (wrong sort, inclusive instead of exclusive end,
+  missing `/ 100`, pending orders earning, and so on). Every one makes at least one test fail.
 
 ## 7. Running this on Snowflake in production
 
