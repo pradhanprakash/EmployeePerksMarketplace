@@ -1,0 +1,133 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      Raw feeds as landed by `scripts/load_batch.py`. Every load appends rows and stamps them with
+      `_batch_id` and `_loaded_at`. CSV columns arrive as text; JSON feeds arrive as one document per
+      row in `payload`. Nothing here is typed, cleaned or deduplicated: that is the staging layer's job.
+    schema: raw
+    loaded_at_field: _loaded_at
+    config:
+      freshness:
+        # Feeds land once a month (batch 1 on 2026-04-01, batch 2 on 2026-05-01). A missed monthly
+        # load should warn a few days late and fail once it is clearly overdue.
+        warn_after: {count: 35, period: day}
+        error_after: {count: 45, period: day}
+
+    tables:
+      - name: employers
+        description: Employer master data. Full extract on every load, so each load repeats every employer.
+        columns:
+          - name: employer_id
+            description: Natural key of the employer, e.g. `E001`.
+          - name: employer_name
+            description: Display name.
+          - name: country
+            description: ISO 3166-1 alpha-2 country code.
+          - name: created_at
+            description: When the employer was created, `YYYY-MM-DD HH:MM:SS` text, UTC.
+          - name: _batch_id
+            description: Load batch that delivered the row.
+          - name: _loaded_at
+            description: When the loader landed the row.
+
+      - name: employer_contracts
+        description: >
+          Plan contracts per employer. Full extract on every load. A contract can change between
+          extracts (for example `effective_to` gets filled in when it ends).
+        columns:
+          - name: contract_id
+            description: Natural key of the contract, e.g. `C0001`.
+          - name: employer_id
+            description: Employer the contract belongs to.
+          - name: plan_tier
+            description: "`basic`, `plus` or `premium`."
+          - name: effective_from
+            description: First day the contract applies (inclusive), `YYYY-MM-DD`.
+          - name: effective_to
+            description: Day the contract stops applying (exclusive). Empty while still active.
+
+      - name: members_cdc
+        description: >
+          Change log (CDC) of the members table: one row per insert (`I`), update (`U`) or delete (`D`),
+          ordered by `_lsn`. Each load appends only the changes since the previous load.
+        columns:
+          - name: _lsn
+            description: Log sequence number, text holding an integer. Orders changes.
+          - name: _op
+            description: "`I` insert, `U` update, `D` delete."
+          - name: member_id
+            description: Natural key of the member, e.g. `M00001`.
+          - name: employer_id
+            description: Employer of the member as of this change.
+          - name: email
+            description: Email address (PII). Inconsistent case, stray spaces and `+N` aliases.
+          - name: country
+            description: ISO 3166-1 alpha-2 country code.
+          - name: status
+            description: "`active`, `suspended` or `deleted`."
+          - name: created_at
+            description: When the member was created, text, UTC.
+          - name: updated_at
+            description: When this change happened in the source system, text, UTC.
+
+      - name: offers
+        description: >
+          Offers from the merchant API, one JSON document per row in `payload`. Full extract on every
+          load. The document shape changed between loads: batch 1 nests `merchant` and has a single
+          `commission` field (decimal rate, `"8%"` text, or a `{type: flat, amount, currency}` object);
+          batch 2 flattens `merchant_id`/`merchant_name` and splits commission into `commission_rate` or
+          `commission_flat_usd`.
+        columns:
+          - name: payload
+            description: The offer document, untouched.
+
+      - name: click_events
+        description: >
+          Web and app events, one JSON document per row in `payload`, delivered at least once (the same
+          `event_id` can arrive several times, within a load and across loads, and late events for
+          earlier months arrive in later loads). `occurred_at` comes in five formats: ISO 8601 with `Z`,
+          ISO 8601 with a `+HH:MM`/`-HH:MM` offset, epoch milliseconds (a JSON number), and
+          `YYYY-MM-DD HH:MM:SS` without a zone (UTC by rule).
+        columns:
+          - name: payload
+            description: The event document, untouched.
+
+      - name: affiliate_transactions
+        description: >
+          Affiliate network feed: one row each time an order's status changes. The network re-sends rows,
+          so the same `transaction_id` can appear more than once with identical content.
+        columns:
+          - name: transaction_id
+            description: Natural key of one status change, e.g. `TX00000001`.
+          - name: order_id
+            description: The order the status change belongs to.
+          - name: click_id
+            description: The click (`event_id`) the network attributes the order to. Often empty.
+          - name: member_ref
+            description: Member who placed the order (`member_id`).
+          - name: offer_id
+            description: Offer the order was placed on.
+          - name: purchased_at
+            description: When the order was placed, text, UTC.
+          - name: sale_amount
+            description: Sale amount in `currency`, text; a few values use a `,` thousands separator.
+          - name: currency
+            description: ISO 4217 code in mixed case (`USD`, `usd`, ...).
+          - name: status
+            description: "`pending`, `approved` or `reversed`."
+          - name: reported_at
+            description: When the network reported this status, text, UTC.
+
+      - name: fx_rates
+        description: >
+          Daily FX rates for non-USD currencies (CAD, EUR, GBP). No rows on weekends and some holidays.
+          No USD row: USD converts at 1.
+        columns:
+          - name: rate_date
+            description: Date of the rate, `YYYY-MM-DD`.
+          - name: currency
+            description: ISO 4217 code.
+          - name: usd_per_unit
+            description: USD for one unit of `currency`, text holding a decimal.
