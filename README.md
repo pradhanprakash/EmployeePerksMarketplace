@@ -204,12 +204,15 @@ go. We are most interested in:
 ## TODO: Security
 
 Findings from a security review of the whole repository on 2026-12-06: code, data, configuration, git history,
-CI and dependencies. None blocks running the project locally; each is a TODO before this runs on real data.
+CI and dependencies, re-checked later the same day against the final `main`. None blocks running the project
+locally; each is a TODO before this runs on real data. All nine findings are still open.
 
-**Checked and clean**
+**Checked and clean** (re-checked 2026-12-06)
 - No secrets in the code or anywhere in the git history (keys, tokens, passwords, private keys).
-- `pip-audit` reports no known vulnerabilities in the Python dependencies (`dbt-core`, `dbt-duckdb`, `duckdb`,
-  `sqlfluff`, `sqlfluff-templater-dbt`, `pre-commit`) as resolved on 2026-12-06.
+- `pip-audit` reports no known vulnerabilities in the project's Python dependencies (`dbt-core` 1.12.8,
+  `dbt-duckdb` 1.11.1, `duckdb` 1.5.6, `sqlfluff` 4.6.0, `sqlfluff-templater-dbt`, `pre-commit`) as resolved on
+  2026-12-06. It does flag `pip` 24.0 itself, the version that `python3.12 -m venv` puts in `.venv`: that is a
+  tool of the local environment, not a project dependency. Upgrade it with `.venv/bin/pip install -U pip`.
 - Generated files (`warehouse.duckdb`, `target/`, `dbt_packages/`, `.venv/`, logs) are ignored by git.
 
 **TODO**
