@@ -198,3 +198,28 @@ go. We are most interested in:
 
 - **Trade-offs:** the choices you made, the alternatives you considered, and why you picked what you did.
 - **What you would improve with more time:** what you left out or would do differently, and why it matters.
+
+## TODO: Security
+
+Findings from a security review of the whole repository on 2026-12-06: code, data, configuration, git history,
+CI and dependencies. None blocks running the project locally; each is a TODO before this runs on real data.
+
+**Checked and clean**
+- No secrets in the code or anywhere in the git history (keys, tokens, passwords, private keys).
+- `pip-audit` reports no known vulnerabilities in the Python dependencies (`dbt-core`, `dbt-duckdb`, `duckdb`,
+  `sqlfluff`, `sqlfluff-templater-dbt`, `pre-commit`) as resolved on 2026-12-06.
+- Generated files (`warehouse.duckdb`, `target/`, `dbt_packages/`, `.venv/`, logs) are ignored by git.
+
+**TODO**
+
+| # | Severity | Finding | Where | What to do |
+|---|---|---|---|---|
+| 1 | Medium | Personal data is committed in the raw files: member emails in `members_cdc.csv` and IP addresses in `click_events`. They look synthetic (`example.com` emails, private `10.x` IPs), but real feeds would not be. | `data/` | Keep real extracts out of git. Mask or tokenise PII at load time, and restrict access to the `raw` schema. |
+| 2 | Medium | `email_hash` is an unsalted MD5 of the lower-cased email. Anyone with a list of candidate emails can reverse it. | `macros/normalise.sql` (`hash_email`) | Use a keyed hash (HMAC-SHA256) with a secret from an environment variable, never committed. |
+| 3 | Medium | `stg_click_events` keeps `ip_address`, though no model or metric uses it. | `models/staging/stg_click_events.sql` | Drop it, or truncate it (for example to /24) if bot detection ever needs it. |
+| 4 | Low | `bot_user_agent_pattern` is pasted inside a quoted SQL string literal. A value containing `'` breaks the SQL or injects into it. Only someone who can pass `--vars` can set it. | `macros/bot_rule.sql` | Escape quotes in the macro, or validate the var against an allowed pattern. |
+| 5 | Low | `load_batch.py` builds SQL with f-strings from file paths, so a path containing `'` breaks the query. It stands in for the production loaders and must not change. | `scripts/load_batch.py` | Production loaders should pass paths and values as bound parameters. |
+| 6 | Low | Supply chain: GitHub Actions are pinned to tags, not commit SHAs. The workflow has no `permissions:` block, so its token gets the default permissions. Pre-commit hooks are pinned to tags. `requirements.txt` and `packages.yml` use version ranges with no lock file or hashes. | `.github/workflows/ci.yml`, `.pre-commit-config.yaml`, `requirements.txt`, `packages.yml` | Pin actions to SHAs and add `permissions: contents: read`. Lock Python dependencies with hashes (`pip-compile --generate-hashes`). Pin `dbt_utils` exactly. Add Dependabot or Renovate. |
+| 7 | Low | Nothing stops a secret being committed: `.gitignore` has no `.env` pattern, and there is no secret-scanning hook. | `.gitignore`, `.pre-commit-config.yaml` | Ignore `.env*`. Add `detect-private-key` and `gitleaks` to pre-commit and CI. |
+| 8 | Low | `warehouse.duckdb` holds all the data, PII included, unencrypted on disk, and CI uploads dbt artefacts. | local disk, CI | On Snowflake, use role-based access, masking policies on PII columns, and separate dev and prod roles. Keep the warehouse file out of shared folders. |
+| 9 | Info | Dependency scanning is manual. | CI | Run `pip-audit` in CI on every pull request. |
