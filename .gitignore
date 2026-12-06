@@ -1,0 +1,11 @@
+# local warehouse and dbt artefacts
+warehouse.duckdb
+warehouse.duckdb.wal
+*.duckdb
+*.duckdb.wal
+target/
+dbt_packages/
+logs/
+.venv/
+__pycache__/
+.user.yml
