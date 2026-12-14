@@ -12,8 +12,6 @@ rely on the numbers, and anyone should be able to rebuild them from scratch.
 
 The project is built as a dbt project on DuckDB, so it runs locally with no server.
 
-**AI assistants and other tools** can help with the code. Every line should still be something you can explain
-and change.
 
 ## Setup
 
@@ -72,7 +70,7 @@ Every raw table has `_batch_id` and `_loaded_at`. CSV columns are loaded as text
 | `raw.affiliate_transactions` | Affiliate network feed: one row each time an order's status changes. |
 | `raw.fx_rates` | Daily FX rates, `usd_per_unit` = USD for one unit of `currency`. |
 
-## Business rules
+## Product rules
 
 These rules define the metrics. Where the data and a rule disagree, the rule wins, and the disagreement is
 written down.
@@ -145,18 +143,6 @@ version built on the models above, and to record every problem found in the old 
 - Descriptions for models and key columns (`dbt docs generate` must work).
 - `DESIGN.md`: layers and naming, the grain of each model, the incremental strategy, assumptions and data issues,
   and what it would take to run this on Snowflake in production (orchestration, environments, CI/CD, monitoring, cost).
-
-## Engineering practices
-
-- Work happens on feature branches, merged into `main` with `git merge --no-ff`. Branches are kept, not deleted.
-- For each branch, a pull request description lives in `docs/pull_requests/<branch-name>.md`: what changed and why,
-  how it was tested, what a reviewer should look at closely, and what is left for later.
-- Small, focused commits with clear messages. No secrets or generated files in the repo (`warehouse.duckdb`,
-  `target/`, `dbt_packages/`, `.venv/`, logs).
-- SQL linting with SQLFluff, configuration committed, plus `pre-commit` hooks.
-- `make ci` runs lint, loads both batches into a **fresh** warehouse, and runs `dbt build` after each. The CI workflow
-  is in `.github/workflows/ci.yml`.
-- Consistent style and naming throughout.
 
 ### WORKFLOW.md
 
